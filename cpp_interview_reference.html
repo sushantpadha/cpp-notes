@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Interview Reference — HRT/Quant Dev</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fafaf8;
+    --bg2: #f2f1ed;
+    --bg3: #e8e7e2;
+    --text: #1a1a18;
+    --text2: #4a4a46;
+    --text3: #7a7a74;
+    --accent: #185FA5;
+    --accent-bg: #e6f1fb;
+    --accent-text: #0c447c;
+    --warn-bg: #faeeda;
+    --warn-text: #633806;
+    --warn-border: #ba7517;
+    --good-bg: #eaf3de;
+    --good-text: #27500a;
+    --good-border: #3b6d11;
+    --border: #d4d3cc;
+    --code-bg: #eeecea;
+    --sidebar-w: 220px;
+    --radius: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+  #app { display: flex; flex: 1; min-height: 0; }
+  #sidebar { width: var(--sidebar-w); min-width: var(--sidebar-w); border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 0; background: var(--bg2); }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--text3); padding: 12px 14px 4px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--text2); cursor: pointer; border-left: 2.5px solid transparent; line-height: 1.35; transition: background .1s, color .1s; }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { border-left-color: var(--accent); color: var(--text); background: var(--bg); font-weight: 500; }
+  .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .nav-item.active .nav-dot { background: var(--accent); }
+  #content { flex: 1; overflow-y: auto; padding: 28px 32px; max-width: 860px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .tagline { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+  h3 { font-size: 14px; font-weight: 600; color: var(--text); margin: 22px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  h4 { font-size: 13px; font-weight: 600; color: var(--text2); margin: 14px 0 5px; }
+  p { font-size: 13.5px; line-height: 1.7; color: var(--text2); margin-bottom: 10px; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; line-height: 1.65; overflow-x: auto; margin: 8px 0 14px; color: var(--text); }
+  code { font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; color: var(--text); }
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-bg); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; margin: 12px 0; font-size: 13px; color: var(--accent-text); line-height: 1.6; }
+  .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+  .callout.good { border-left-color: var(--good-border); background: var(--good-bg); color: var(--good-text); }
+  .ex-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 16px 0; }
+  .ex-title { font-size: 11px; font-weight: 600; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .07em; }
+  ul, ol { padding-left: 20px; margin-bottom: 10px; }
+  li { font-size: 13.5px; color: var(--text2); line-height: 1.85; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+  th { text-align: left; padding: 7px 10px; border-bottom: 1.5px solid var(--border); font-weight: 600; color: var(--text); font-size: 12px; background: var(--bg2); }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  a { color: var(--accent); }
+  .ref-link { display: inline-block; margin: 3px; padding: 3px 11px; font-size: 12px; background: var(--accent-bg); color: var(--accent-text); border-radius: 20px; text-decoration: none; }
+  .ref-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <div class="sidebar-label">Fundamentals</div>
+    <div class="nav-item active" data-sec="memory"><span class="nav-dot"></span>Memory &amp; pointers</div>
+    <div class="nav-item" data-sec="move"><span class="nav-dot"></span>Move semantics</div>
+    <div class="nav-item" data-sec="smart"><span class="nav-dot"></span>Smart ownership</div>
+    <div class="nav-item" data-sec="struct"><span class="nav-dot"></span>Struct layout &amp; align</div>
+    <div class="nav-item" data-sec="templates"><span class="nav-dot"></span>Templates &amp; deduction</div>
+    <div class="nav-item" data-sec="functors"><span class="nav-dot"></span>Functors &amp; lambdas</div>
+    <div class="nav-item" data-sec="inherit"><span class="nav-dot"></span>Inheritance &amp; virtual</div>
+    <div class="sidebar-label">Systems &amp; DS</div>
+    <div class="nav-item" data-sec="cache"><span class="nav-dot"></span>Multi-level cache</div>
+    <div class="nav-item" data-sec="sysdesign"><span class="nav-dot"></span>System design in C++</div>
+    <div class="sidebar-label">Language Nuance</div>
+    <div class="nav-item" data-sec="compiled"><span class="nav-dot"></span>What C++ compiles to</div>
+    <div class="nav-item" data-sec="nuance"><span class="nav-dot"></span>Common nuances</div>
+    <div class="nav-item" data-sec="strings"><span class="nav-dot"></span>String problems</div>
+    <div class="sidebar-label">Practice</div>
+    <div class="nav-item" data-sec="exercises"><span class="nav-dot"></span>Exercises by topic</div>
+    <div class="nav-item" data-sec="refs"><span class="nav-dot"></span>References</div>
+  </div>
+
+  <div id="content">
+
+    <!-- MEMORY -->
+    <div class="section active" id="sec-memory">
+      <h2>Memory &amp; pointers</h2>
+      <p class="tagline">Stack vs heap, raw pointer mechanics, const correctness — the substrate everything builds on.</p>
+
+      <h3>Stack vs heap</h3>
+      <p>Stack memory is automatic, fast (pointer decrement), and limited (~8MB default). Heap is manual (or smart-ptr managed), slower, effectively unbounded.</p>
+      <pre>void f() {
+    int x = 5;            // stack — gone when f() returns
+    int* p = new int(5);  // heap — survives until delete
+    delete p;             // you must do this or it leaks
+}</pre>
+
+      <h3>Pointer arithmetic</h3>
+      <pre>int arr[4] = {10, 20, 30, 40};
+int* p = arr;          // decays to pointer to first element
+p++;                   // advances by sizeof(int) bytes
+*(p + 2) == 40;        // true
+// arr[i] == *(arr + i) — always</pre>
+
+      <h3>const and pointers — four combinations</h3>
+      <pre>int x = 5;
+int* p1 = &x;              // mutable ptr, mutable value
+const int* p2 = &x;        // mutable ptr, const value  (read right-to-left: "ptr to const int")
+int* const p3 = &x;        // const ptr, mutable value
+const int* const p4 = &x;  // const ptr, const value</pre>
+      <div class="callout">Read declarations right-to-left: <code>const int* p</code> → "p is a pointer to const int". The const before int modifies what you point at.</div>
+
+      <h3>References vs pointers</h3>
+      <table>
+        <tr><th>Feature</th><th>Pointer</th><th>Reference</th></tr>
+        <tr><td>Nullable</td><td>Yes</td><td>No — must bind at init</td></tr>
+        <tr><td>Rebindable</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Syntax</td><td><code>*p</code>, <code>p-></code></td><td>Direct, like a value</td></tr>
+        <tr><td>Typical use</td><td>Optional, heap, arrays</td><td>Function params, return values</td></tr>
+      </table>
+
+      <h3>const correctness in functions</h3>
+      <pre>// Prefer const& for input params you won't modify — zero copy
+void print(const std::string& s);
+
+// const member function — doesn't modify the object
+int size() const { return n; }
+
+// Returning const ref — avoid dangling ref pitfall
+const std::string& name() const { return name_; }
+// NEVER: const std::string& bad() { return "literal"; }  // dangling!</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Write <code>swap(int& a, int& b)</code> two ways: XOR trick and with temp. Explain why XOR fails when <code>&a == &b</code>. Then write a const-correct class with a <code>data_</code> member accessible only through a const getter.</p>
+      </div>
+    </div>
+
+    <!-- MOVE SEMANTICS -->
+    <div class="section" id="sec-move">
+      <h2>Move semantics</h2>
+      <p class="tagline">lvalues, rvalues, std::move — the most misunderstood part of modern C++.</p>
+
+      <h3>lvalue vs rvalue — intuition</h3>
+      <p>An lvalue has a persistent address you can take. An rvalue is a temporary about to expire. The categories determine which constructors and overloads get called.</p>
+      <pre>int x = 5;          // x is lvalue, 5 is rvalue
+int& r = x;         // ok — lvalue ref binds lvalue
+int& r2 = 5;        // ERROR — lvalue ref cannot bind rvalue
+const int& r3 = 5;  // ok — const lvalue ref extends lifetime
+int&& rr = 5;       // ok — rvalue ref binds rvalue
+int&& rr2 = x;      // ERROR — rvalue ref cannot bind lvalue</pre>
+
+      <h3>std::move is a cast, not a move</h3>
+      <pre>std::string s = "hello";
+std::string t = std::move(s);
+// std::move(s) casts s to string&& — zero instructions at runtime
+// The actual move happens in string's move constructor:
+//   it steals s's internal buffer pointer, sets s's ptr to nullptr
+// s is now valid but unspecified — don't read it</pre>
+      <div class="callout warn">After <code>std::move(obj)</code>, treat <code>obj</code> as if it were default-constructed. You can reassign it, but don't read from it.</div>
+
+      <h3>Move constructor and move assignment</h3>
+      <pre>class Buffer {
+    int* data_; size_t n_;
+public:
+    // Move constructor
+    Buffer(Buffer&& other) noexcept
+        : data_(other.data_), n_(other.n_) {
+        other.data_ = nullptr;   // CRITICAL: null out source
+        other.n_ = 0;
+    }
+    // Move assignment
+    Buffer& operator=(Buffer&& other) noexcept {
+        if (this != &other) {
+            delete[] data_;      // free our own resource first
+            data_ = other.data_;
+            n_ = other.n_;
+            other.data_ = nullptr;
+        }
+        return *this;
+    }
+    ~Buffer() { delete[] data_; }
+};</pre>
+
+      <h3>Rule of 0 / 3 / 5</h3>
+      <table>
+        <tr><th>Rule</th><th>When</th><th>Define</th></tr>
+        <tr><td>Rule of 0</td><td>No raw resources — use smart ptrs/RAII wrappers</td><td>Nothing — compiler generates correct defaults</td></tr>
+        <tr><td>Rule of 3</td><td>Direct resource management (pre-C++11 style)</td><td>Destructor + copy ctor + copy assignment</td></tr>
+        <tr><td>Rule of 5</td><td>Direct resources + want move efficiency</td><td>All 3 above + move ctor + move assignment</td></tr>
+      </table>
+      <div class="callout good">Prefer Rule of 0 — use <code>unique_ptr</code>, <code>vector</code>, <code>string</code>. Let them manage resources. Rule of 5 is for implementing those primitives, not using them.</div>
+
+      <h3>noexcept on move operations</h3>
+      <p>Mark move operations <code>noexcept</code>. <code>std::vector</code> will only use your move constructor during reallocation if it's <code>noexcept</code> — otherwise it falls back to copying. This can silently kill performance.</p>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Implement move-only <code>UniqueBuffer</code>: heap-allocated int array, delete copy ctor/assignment, implement move ctor/assignment with <code>noexcept</code>. Store several in a <code>std::vector&lt;UniqueBuffer&gt;</code> and trigger a reallocation. Verify no copies fired using a counter.</p>
+      </div>
+    </div>
+
+    <!-- SMART POINTERS -->
+    <div class="section" id="sec-smart">
+      <h2>Smart ownership</h2>
+      <p class="tagline">unique_ptr, shared_ptr, weak_ptr — own your resources, never write delete again.</p>
+
+      <h3>unique_ptr — sole ownership</h3>
+      <pre>auto p = std::make_unique&lt;int&gt;(42);  // always make_unique, never naked new
+// p is the sole owner. Deleted when p goes out of scope.
+// Cannot copy — only move:
+auto p2 = std::move(p);  // p is now null, p2 owns the int
+
+// Tree nodes with unique_ptr:
+struct Node {
+    int val;
+    std::unique_ptr&lt;Node&gt; left, right;
+    Node(int v) : val(v) {}
+};</pre>
+
+      <h3>shared_ptr — shared ownership via ref counting</h3>
+      <pre>auto a = std::make_shared&lt;int&gt;(10);
+{
+    auto b = a;     // ref count: 2
+}                   // b destroyed, ref count: 1
+                    // a destroyed, ref count: 0, int deleted
+
+// use_count() exists but don't rely on it in production</pre>
+      <div class="callout warn"><code>shared_ptr</code> carries overhead: atomic reference count + control block. Don't use it by default. Use <code>unique_ptr</code> unless you genuinely need shared ownership.</div>
+
+      <h3>weak_ptr — observe without owning, break cycles</h3>
+      <pre>// Problem: shared_ptr cycles never reach ref count 0 — leak
+struct Node {
+    std::shared_ptr&lt;Node&gt; next;
+    std::weak_ptr&lt;Node&gt; prev;   // weak breaks the cycle
+};
+
+// Using weak_ptr: must lock() to get a shared_ptr
+std::weak_ptr&lt;int&gt; wp = some_shared_ptr;
+if (auto sp = wp.lock()) {
+    // sp is valid shared_ptr — use it
+} // else: original object was destroyed</pre>
+
+      <h3>Passing smart pointers to functions — Herb Sutter rules</h3>
+      <table>
+        <tr><th>Signature</th><th>Meaning</th></tr>
+        <tr><td><code>void f(T&amp;)</code></td><td>Just use it. No ownership concern. Preferred 90% of the time.</td></tr>
+        <tr><td><code>void f(unique_ptr&lt;T&gt;)</code></td><td>Sink — function takes ownership. Caller can no longer use it.</td></tr>
+        <tr><td><code>void f(unique_ptr&lt;T&gt;&amp;)</code></td><td>Reseat — function may replace the pointer itself.</td></tr>
+        <tr><td><code>void f(shared_ptr&lt;T&gt;)</code></td><td>Explicitly sharing ownership with the callee.</td></tr>
+      </table>
+      <div class="callout">GotW #91 (herbsutter.com) is the canonical reference for this. Read it once.</div>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Build a singly linked list using <code>unique_ptr&lt;Node&gt;</code> for <code>next</code>. Implement <code>push_front(int)</code>, <code>pop_front()</code>, <code>print()</code> (traverse via raw ptr, no ownership). Zero <code>new</code> or <code>delete</code> in your code.</p>
+      </div>
+    </div>
+
+    <!-- STRUCT LAYOUT -->
+    <div class="section" id="sec-struct">
+      <h2>Struct layout &amp; alignment</h2>
+      <p class="tagline">sizeof surprises, padding, alignas/alignof — exactly the kind of internals interviews probe.</p>
+
+      <h3>Natural alignment</h3>
+      <p>Each type has an alignment requirement equal to its size (for fundamental types). An object of type T must reside at an address divisible by <code>alignof(T)</code>. The compiler pads structs to enforce this.</p>
+      <pre>struct Bad {           // Layout:
+    char  a;           // offset 0, size 1
+                       // 3 bytes padding (int needs 4-byte alignment)
+    int   b;           // offset 4, size 4
+    char  c;           // offset 8, size 1
+                       // 3 bytes padding (struct size must be multiple of 4)
+};
+// sizeof(Bad) == 12, not 6
+
+struct Good {          // Reorder: largest to smallest
+    int   b;           // offset 0, size 4
+    char  a;           // offset 4, size 1
+    char  c;           // offset 5, size 1
+                       // 2 bytes padding
+};
+// sizeof(Good) == 8</pre>
+      <div class="callout">Interview rule: order struct members <strong>largest to smallest</strong> to minimize padding. Always sanity-check with <code>static_assert(sizeof(X) == N)</code>.</div>
+
+      <h3>alignof and alignas</h3>
+      <pre>alignof(char)    // == 1
+alignof(int)     // == 4
+alignof(double)  // == 8
+
+// Force alignment (e.g., for SIMD):
+struct alignas(16) Vec4 {
+    float x, y, z, w;
+};
+static_assert(alignof(Vec4) == 16);
+static_assert(sizeof(Vec4) == 16);  // 4 * 4 bytes, fits exactly</pre>
+
+      <h3>Predict sizeof — mental algorithm</h3>
+      <ol>
+        <li>Find the largest <code>alignof(member)</code> — this is the struct's alignment requirement.</li>
+        <li>Lay out members sequentially, inserting padding before each member so its address is aligned.</li>
+        <li>Pad the end of the struct so <code>sizeof</code> is a multiple of the struct's alignment.</li>
+      </ol>
+      <pre>struct X { char a; double b; int c; char d; };
+// a: offset 0 (size 1)
+// 7 bytes padding (double needs align 8)
+// b: offset 8 (size 8)
+// c: offset 16 (size 4)
+// d: offset 20 (size 1)
+// 3 bytes padding (struct align = 8, 21 rounds up to 24)
+// sizeof(X) == 24
+
+// Reordered:
+struct XGood { double b; int c; char a; char d; };
+// b:0(8), c:8(4), a:12(1), d:13(1), 2 pad → sizeof == 16</pre>
+
+      <h3>Bitfields</h3>
+      <pre>struct Flags {
+    uint8_t readable : 1;
+    uint8_t writable : 1;
+    uint8_t executable : 1;
+    // 5 bits padding
+};
+// sizeof(Flags) == 1</pre>
+      <div class="callout warn">Bitfield layout is implementation-defined. Never use for binary serialization or cross-platform data exchange.</div>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Predict <code>sizeof</code> for <code>struct X { char a; double b; int c; char d; }</code>, verify with <code>static_assert</code>. Then find the optimal ordering. Then add <code>alignas(32)</code> to the struct — what changes?</p>
+      </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div class="section" id="sec-templates">
+      <h2>Templates &amp; type deduction</h2>
+      <p class="tagline">Function/class templates, auto, deduction rules — what the compiler infers and when it won't.</p>
+
+      <h3>Function templates</h3>
+      <pre>template&lt;typename T&gt;
+T max_of(T a, T b) { return a &gt; b ? a : b; }
+
+max_of(3, 5);           // T = int — deduced
+max_of(3.0, 5.0);       // T = double — deduced
+max_of(3, 5.0);         // ERROR: ambiguous (int vs double)
+max_of&lt;double&gt;(3, 5.0); // T = double — explicit, ok</pre>
+
+      <h3>Class templates</h3>
+      <pre>template&lt;typename T, size_t N&gt;
+struct FixedArray {
+    T data[N];
+    T&amp; operator[](size_t i) { return data[i]; }
+    const T&amp; operator[](size_t i) const { return data[i]; }
+    constexpr size_t size() const { return N; }
+    T* begin() { return data; }
+    T* end()   { return data + N; }
+};
+
+FixedArray&lt;int, 4&gt; arr;   // T=int, N=4 — N is compile-time constant
+for (auto x : arr) { /* works — begin/end defined */ }</pre>
+
+      <h3>Type deduction rules (simplified — Meyers Items 1-3)</h3>
+      <table>
+        <tr><th>Param type</th><th>Argument</th><th>Deduced T</th><th>Note</th></tr>
+        <tr><td><code>T</code></td><td><code>const int</code></td><td><code>int</code></td><td>const stripped</td></tr>
+        <tr><td><code>T</code></td><td><code>int[3]</code></td><td><code>int*</code></td><td>array decays</td></tr>
+        <tr><td><code>T&amp;</code></td><td><code>const int</code></td><td><code>const int</code></td><td>const preserved</td></tr>
+        <tr><td><code>T&amp;&amp;</code></td><td>lvalue <code>int</code></td><td><code>int&amp;</code></td><td>forwarding ref — collapses</td></tr>
+        <tr><td><code>T&amp;&amp;</code></td><td>rvalue <code>int</code></td><td><code>int</code></td><td>normal rvalue ref</td></tr>
+      </table>
+
+      <h3>auto follows the same rules</h3>
+      <pre>auto x = 5;            // int (const stripped)
+auto&amp; r = x;           // int&amp;
+const auto&amp; cr = 5;    // const int&amp; — extends lifetime
+auto y = {1,2,3};      // std::initializer_list&lt;int&gt; — surprise!
+decltype(auto) z = x;  // int — decltype preserves exact type</pre>
+
+      <h3>Template specialization (awareness level)</h3>
+      <pre>template&lt;&gt;
+bool max_of&lt;bool&gt;(bool a, bool b) {
+    return a || b;  // specialize behavior for bools
+}</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Write <code>template&lt;typename T&gt; T clamp(T val, T lo, T hi)</code> — works for any type with <code>operator&lt;</code>. Then write <code>Pair&lt;T,U&gt;</code> class template with a <code>swap()</code> member and <code>make_pair</code> helper. Test with int/string and double/vector.</p>
+      </div>
+    </div>
+
+    <!-- FUNCTORS & LAMBDAS -->
+    <div class="section" id="sec-functors">
+      <h2>Functors &amp; lambdas</h2>
+      <p class="tagline">Callable objects, lambda captures, the auto vs std::function performance trap.</p>
+
+      <h3>Functor — a class with operator()</h3>
+      <pre>struct Multiplier {
+    int factor;
+    explicit Multiplier(int f) : factor(f) {}
+    int operator()(int x) const { return x * factor; }
+};
+
+Multiplier times3{3};
+times3(10);  // = 30 — looks like a function call
+
+std::vector&lt;int&gt; v = {1, 2, 3, 4};
+std::transform(v.begin(), v.end(), v.begin(), Multiplier{2});
+// v = {2, 4, 6, 8}</pre>
+
+      <h3>Lambda syntax — full breakdown</h3>
+      <pre>// [capture list](params) -&gt; return_type { body }
+
+auto add = [](int a, int b) { return a + b; };  // no capture
+
+int offset = 5;
+auto f1 = [offset](int x) { return x + offset; };   // capture by VALUE (copy)
+auto f2 = [&amp;offset](int x) { return x + offset; };  // capture by REFERENCE
+auto f3 = [=](int x) { return x + offset; };        // capture all by value
+auto f4 = [&amp;](int x) { return x + offset; };        // capture all by ref
+
+// Mutable — modify captured copies
+auto counter = [n = 0]() mutable { return ++n; };
+counter(); // 1
+counter(); // 2
+
+// Init capture (C++14) — move into lambda
+auto ptr = std::make_unique&lt;int&gt;(42);
+auto g = [p = std::move(ptr)]() { return *p; };  // ptr now null</pre>
+
+      <h3>Generic lambda (C++14)</h3>
+      <pre>auto print = [](auto x) { std::cout &lt;&lt; x &lt;&lt; '\n'; };
+print(42);       // instantiated with int
+print("hello");  // instantiated with const char*
+print(3.14);     // instantiated with double</pre>
+
+      <h3>auto lambda vs std::function — critical nuance</h3>
+      <pre>// FAST: concrete type, compiler can inline
+auto f = [](int x) { return x * 2; };
+f(5);  // likely inlined — zero overhead
+
+// SLOW: type-erased, may heap-allocate, cannot inline
+std::function&lt;int(int)&gt; g = [](int x) { return x * 2; };
+g(5);  // virtual-call-like dispatch, ~10-50x slower on small funcs</pre>
+      <div class="callout warn">In HFT code and hot loops, <code>std::function</code> is a serious performance concern. Use <code>auto</code> parameters or templates. Reserve <code>std::function</code> for storing heterogeneous callables in containers (callbacks, event systems).</div>
+
+      <h3>Lambdas in STL algorithms</h3>
+      <pre>std::vector&lt;int&gt; v = {3,1,4,1,5,9,2,6};
+
+std::sort(v.begin(), v.end(),
+    [](int a, int b){ return a &gt; b; });   // descending
+
+auto it = std::find_if(v.begin(), v.end(),
+    [](int x){ return x &gt; 4; });          // first &gt; 4
+
+int sum = std::accumulate(v.begin(), v.end(), 0,
+    [](int acc, int x){ return acc + x; });
+
+std::transform(v.begin(), v.end(), v.begin(),
+    [](int x){ return x * x; });          // square in-place</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Write a <code>Comparator</code> functor that sorts strings by length, breaking ties lexicographically. Use with <code>std::sort</code>. Then rewrite as lambda. Then rewrite as generic lambda working on any type with <code>.size()</code>. Benchmark (mentally) which version the compiler is most likely to inline.</p>
+      </div>
+    </div>
+
+    <!-- INHERITANCE & VIRTUAL -->
+    <div class="section" id="sec-inherit">
+      <h2>Inheritance &amp; virtual</h2>
+      <p class="tagline">vtable mechanics, override/final, slicing, abstract classes, CRTP for compile-time dispatch.</p>
+
+      <h3>Virtual dispatch and vtable</h3>
+      <pre>struct Animal {
+    virtual void speak() const { std::cout &lt;&lt; "..."; }
+    virtual ~Animal() = default;  // ALWAYS virtual dtor in polymorphic base
+};
+
+struct Dog : Animal {
+    void speak() const override { std::cout &lt;&lt; "woof"; }
+};
+
+struct Cat : Animal {
+    void speak() const override { std::cout &lt;&lt; "meow"; }
+};
+
+Animal* a = new Dog();
+a-&gt;speak();   // "woof" — virtual dispatch, decided at runtime
+delete a;     // ~Dog() then ~Animal() — correct only if dtor is virtual</pre>
+      <div class="callout warn">Non-virtual destructor in a polymorphic base + delete-via-base-pointer = undefined behavior. Always <code>virtual ~Base() = default</code>.</div>
+
+      <h3>override and final</h3>
+      <pre>struct Base { virtual void f(int); };
+
+struct D1 : Base {
+    void f(int) override;    // compiler verifies signature matches Base::f
+    // void f(float) override; // ERROR — Base has no f(float)
+};
+
+struct D2 : D1 {
+    void f(int) override final; // cannot be overridden further
+};
+
+struct Final final : Base {  // entire class cannot be derived from
+    void f(int) override;
+};</pre>
+
+      <h3>Pure virtual — abstract base class</h3>
+      <pre>struct Shape {
+    virtual double area() const = 0;       // pure virtual
+    virtual double perimeter() const = 0;
+    virtual ~Shape() = default;
+    // Shape() cannot be instantiated
+};
+
+struct Circle : Shape {
+    double r;
+    Circle(double r) : r(r) {}
+    double area() const override { return 3.14159 * r * r; }
+    double perimeter() const override { return 2 * 3.14159 * r; }
+};</pre>
+
+      <h3>Object slicing</h3>
+      <pre>Dog d;
+Animal a = d;   // SLICED — copies only Animal portion, Dog data gone
+                // a.speak() calls Animal::speak(), not Dog::speak()
+Animal&amp; r = d;  // ok — reference preserves polymorphism
+Animal* p = &amp;d; // ok — pointer preserves polymorphism
+// Rule: polymorphism requires pointer or reference, never value copy</pre>
+
+      <h3>vtable internals (interview-level)</h3>
+      <p>Each class with virtual functions gets a static vtable — an array of function pointers, one per virtual function. Each object instance stores a hidden vptr (first 8 bytes) pointing to its class's vtable. A virtual call loads the vtable via vptr, then calls the function at a fixed offset. Cost: 2 pointer loads + indirect call. Non-virtual = direct call. The difference matters at nanosecond timescales.</p>
+
+      <h3>CRTP — compile-time polymorphism (awareness)</h3>
+      <pre>// Curiously Recurring Template Pattern
+template&lt;typename Derived&gt;
+struct Base {
+    void interface() {
+        static_cast&lt;Derived*&gt;(this)-&gt;impl();  // resolved at compile time
+    }
+};
+
+struct MyClass : Base&lt;MyClass&gt; {
+    void impl() { std::cout &lt;&lt; "MyClass::impl\n"; }
+};
+
+// No vtable, no virtual, no runtime overhead
+// Used in: Eigen (matrix library), parts of STL iterators</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Create a <code>Shape</code> hierarchy: abstract <code>area()</code> and <code>perimeter()</code>. Implement <code>Circle</code> and <code>Rectangle</code>. Store a <code>vector&lt;unique_ptr&lt;Shape&gt;&gt;</code>. Print all areas and perimeters. Add a destructor print to verify the chain fires. Then deliberately slice a Dog into Animal and verify dispatch changes.</p>
+      </div>
+    </div>
+
+    <!-- CACHE -->
+    <div class="section" id="sec-cache">
+      <h2>Multi-level cache — O(1), concurrency-safe</h2>
+      <p class="tagline">LRU → LFU → two-level → thread-safe. The canonical DS design interview progression.</p>
+
+      <h3>Step 1 — LRU cache, all ops O(1)</h3>
+      <p>Combine a doubly-linked list (eviction order, O(1) splice) with an unordered_map (O(1) lookup). The map stores list iterators — this is the key insight.</p>
+      <pre>template&lt;typename K, typename V&gt;
+class LRUCache {
+    int cap_;
+    std::list&lt;std::pair&lt;K,V&gt;&gt; lst_;       // MRU at front, LRU at back
+    std::unordered_map&lt;K,
+        typename std::list&lt;std::pair&lt;K,V&gt;&gt;::iterator&gt; mp_;
+
+public:
+    explicit LRUCache(int cap) : cap_(cap) {}
+
+    std::optional&lt;V&gt; get(const K&amp; key) {
+        auto it = mp_.find(key);
+        if (it == mp_.end()) return std::nullopt;
+        lst_.splice(lst_.begin(), lst_, it-&gt;second);  // O(1)
+        return it-&gt;second-&gt;second;
+    }
+
+    void put(const K&amp; key, const V&amp; val) {
+        if (auto it = mp_.find(key); it != mp_.end()) {
+            it-&gt;second-&gt;second = val;
+            lst_.splice(lst_.begin(), lst_, it-&gt;second);
+            return;
+        }
+        if ((int)lst_.size() == cap_) {
+            mp_.erase(lst_.back().first);   // evict LRU
+            lst_.pop_back();
+        }
+        lst_.emplace_front(key, val);
+        mp_[key] = lst_.begin();
+    }
+};</pre>
+      <div class="callout">Why O(1)? <code>std::list::splice</code> rewires 3 pointers — no data moves. <code>unordered_map</code> lookup is O(1) average. <code>list::pop_back</code> is O(1). All operations are constant time.</div>
+
+      <h3>Step 2 — LFU cache, O(1) (sketch — implement as exercise)</h3>
+      <pre>// State needed:
+// unordered_map&lt;K, pair&lt;V,int&gt;&gt; key_to_val_freq   — key → (value, freq)
+// unordered_map&lt;K, list&lt;K&gt;::iterator&gt; key_to_iter  — key → position in freq bucket
+// map&lt;int, list&lt;K&gt;&gt; freq_to_keys                   — freq → LRU-ordered keys at that freq
+// int min_freq = 0
+
+// get(k): look up freq f, move k from freq_to_keys[f] to freq_to_keys[f+1],
+//         update min_freq if freq_to_keys[f] is now empty and f == min_freq
+// put(k,v): if exists, update + increment freq (like get)
+//           if new and at capacity, evict freq_to_keys[min_freq].back()
+//           insert k into freq_to_keys[1], set min_freq = 1</pre>
+
+      <h3>Step 3 — two-level (L1/L2)</h3>
+      <pre>template&lt;typename K, typename V&gt;
+class TwoLevelCache {
+    LRUCache&lt;K,V&gt; l1_;  // small, hot
+    LRUCache&lt;K,V&gt; l2_;  // large, warm
+
+public:
+    TwoLevelCache(int s1, int s2) : l1_(s1), l2_(s2) {}
+
+    std::optional&lt;V&gt; get(const K&amp; k) {
+        if (auto v = l1_.get(k)) return v;         // L1 hit
+        if (auto v = l2_.get(k)) {
+            l1_.put(k, *v);                        // promote to L1
+            return v;
+        }
+        return std::nullopt;                       // miss
+    }
+
+    void put(const K&amp; k, const V&amp; v) {
+        l1_.put(k, v);
+        l2_.put(k, v);
+    }
+};</pre>
+
+      <h3>Step 4 — concurrency-safe LRU</h3>
+      <pre>#include &lt;shared_mutex&gt;
+
+template&lt;typename K, typename V&gt;
+class ConcurrentLRU {
+    LRUCache&lt;K,V&gt; cache_;
+    mutable std::shared_mutex mu_;
+
+public:
+    explicit ConcurrentLRU(int cap) : cache_(cap) {}
+
+    std::optional&lt;V&gt; get(const K&amp; k) {
+        std::unique_lock lock(mu_);    // exclusive — get mutates order
+        return cache_.get(k);
+    }
+
+    void put(const K&amp; k, const V&amp; v) {
+        std::unique_lock lock(mu_);
+        cache_.put(k, v);
+    }
+};</pre>
+      <div class="callout warn">In LRU, <code>get</code> is NOT read-only — it moves the accessed item to front. You cannot use <code>shared_lock</code> for reads. Both get and put need exclusive locks unless you separate lookup from order update (more complex design).</div>
+
+      <h3>Deeper: lock-free reads with snapshot</h3>
+      <p>For read-heavy workloads: use a read-copy-update (RCU) style — writers take an exclusive lock and swap a pointer to a new snapshot; readers take no lock and read via the atomic pointer. Beyond scope for round 1 but good to mention you know the direction.</p>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise chain</div>
+        <p>1. Implement LRU from scratch. Test capacity=3, insert keys 1-5, verify eviction order is correct.<br>
+        2. Add <code>peek(key)</code> — lookup without updating recency.<br>
+        3. Add <code>evict_all()</code> and <code>size()</code>.<br>
+        4. Implement LFU using the sketch above.<br>
+        5. Make ConcurrentLRU and write a test: 4 threads doing random gets/puts, verify no crash or data race (run under ThreadSanitizer).</p>
+      </div>
+    </div>
+
+    <!-- SYSTEM DESIGN -->
+    <div class="section" id="sec-sysdesign">
+      <h2>System design in C++</h2>
+      <p class="tagline">Memory layout decisions, cache-friendly structures, order book sketch — HFT-oriented C++ thinking.</p>
+
+      <h3>The C++ system design mindset</h3>
+      <p>Unlike generic system design, C++ system design asks: what is the memory layout? Where are the allocations? Is this cache-friendly? What is the hot path? Every design decision has a performance implication.</p>
+
+      <h3>Cache-friendly design</h3>
+      <pre>// Cache-unfriendly: pointer chasing, scattered heap allocations
+struct Node { int val; Node* next; };  // next points somewhere random
+
+// Cache-friendly: contiguous memory
+std::vector&lt;int&gt; vals;   // elements packed, prefetcher can predict
+
+// AoS vs SoA — key HFT pattern
+struct Trade { int price; int qty; char side; };
+std::vector&lt;Trade&gt; trades_aos;   // Array of Structs — good for single trade access
+
+struct TradesSoA {               // Struct of Arrays — good for scanning one field
+    std::vector&lt;int&gt; prices;
+    std::vector&lt;int&gt; qtys;
+    std::vector&lt;char&gt; sides;
+};
+// "Give me all prices" → TradesSoA.prices fits entirely in cache lines</pre>
+      <div class="callout">Cache lines are 64 bytes. If you access only <code>prices</code>, AoS wastes 75% of each cache line loading qty and side. SoA packs prices contiguously — 16 prices per cache line.</div>
+
+      <h3>Order book sketch</h3>
+      <pre>// Price-time priority, two sides
+std::map&lt;int, int, std::greater&lt;int&gt;&gt; bids;  // price → qty, best bid = begin()
+std::map&lt;int, int&gt;                    asks;  // price → qty, best ask = begin()
+
+void add(int price, int qty, bool is_bid) {
+    (is_bid ? bids : asks)[price] += qty;
+}
+
+void cancel(int price, int qty, bool is_bid) {
+    auto&amp; book = is_bid ? bids : asks;
+    book[price] -= qty;
+    if (book[price] &lt;= 0) book.erase(price);
+}
+
+int best_bid() const { return bids.begin()-&gt;first; }
+int best_ask() const { return asks.begin()-&gt;first; }
+int spread()   const { return best_ask() - best_bid(); }</pre>
+      <div class="callout warn">For real HFT: <code>std::map</code> is too slow — tree traversal, pointer chasing. Replace with a flat sorted array for small price ranges, or a price-indexed array if tick size is fixed. Every lookup must be O(1) cache-resident.</div>
+
+      <h3>RAII for all resources</h3>
+      <pre>struct FileGuard {
+    FILE* f;
+    explicit FileGuard(const char* path) : f(fopen(path, "r")) {
+        if (!f) throw std::runtime_error("open failed");
+    }
+    ~FileGuard() { if (f) fclose(f); }   // always runs
+    FileGuard(const FileGuard&amp;) = delete;
+    FileGuard(FileGuard&amp;&amp; o) noexcept : f(o.f) { o.f = nullptr; }
+};
+// Same pattern for sockets, mutexes, GPU memory, file descriptors</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>Design <code>RingBuffer&lt;T, N&gt;</code> (fixed-size, N is compile-time) for single-producer single-consumer. Why does SPSC need no locks? Implement <code>push</code>, <code>pop</code>, <code>full()</code>, <code>empty()</code>. Discuss: what changes for multiple producers (MPSC)?</p>
+      </div>
+    </div>
+
+    <!-- COMPILED -->
+    <div class="section" id="sec-compiled">
+      <h2>What your C++ compiles to</h2>
+      <p class="tagline">Inlining, copy elision, virtual dispatch cost, std::move as a no-op — build real intuition with Compiler Explorer.</p>
+
+      <h3>std::move is literally nothing at runtime</h3>
+      <pre>std::string s = "hello";
+std::string t = std::move(s);
+// Compiles to: call std::string move constructor
+// std::move itself: zero instructions — it's a static_cast&lt;string&amp;&amp;&gt;
+// The move ctor does the work: swaps internal buffer pointer</pre>
+
+      <h3>Function inlining</h3>
+      <p>With <code>-O2</code>, the compiler inlines small functions aggressively — especially lambdas, template functions, and <code>inline</code> member functions where it can see the body. An inlined call becomes zero overhead. Virtual calls cannot be inlined unless the compiler can prove the concrete type (devirtualization).</p>
+      <pre>// This becomes a single assembly instruction with -O2:
+auto double_it = [](int x) { return x * 2; };
+int y = double_it(5);  // inlined: y = 10
+
+// This cannot be inlined (virtual dispatch):
+Animal* a = get_animal();
+a-&gt;speak();  // 2 pointer loads + indirect call — ~1-3ns</pre>
+
+      <h3>Copy elision — NRVO and RVO</h3>
+      <pre>std::string make_greeting(const std::string&amp; name) {
+    std::string result = "Hello, " + name;
+    return result;   // NRVO: result constructed directly in caller's frame
+}                    // No copy, no move — zero extra cost
+
+std::string s = make_greeting("world");  // guaranteed elision in C++17</pre>
+      <div class="callout warn">Never write <code>return std::move(local_var)</code> — it disables NRVO and forces a move instead of elision. Just <code>return local_var</code>.</div>
+
+      <h3>What a virtual call looks like in assembly</h3>
+      <pre>// a->speak() where a is Animal* compiles roughly to:
+// mov rax, [rdi]        ; load vptr from object (offset 0)
+// mov rax, [rax + N]    ; load function ptr from vtable at offset N
+// call rax              ; indirect call
+// Two loads + indirect call. Compare to non-virtual: just "call sym"</pre>
+
+      <h3>How to actually see this</h3>
+      <p>Go to <a href="https://godbolt.org" target="_blank">godbolt.org</a>. Select GCC or Clang, set <code>-O2 -std=c++17</code>. Paste any code. The assembly updates in real time. Specifically:</p>
+      <ul>
+        <li>Write <code>std::move</code> — verify zero assembly</li>
+        <li>Write a returning function — verify NRVO (no move/copy call)</li>
+        <li>Add <code>return std::move(x)</code> — see the move constructor appear</li>
+        <li>Compare virtual vs non-virtual call sites</li>
+      </ul>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise</div>
+        <p>On Compiler Explorer with <code>-O2</code>: (1) Compare a virtual call to a non-virtual call — count instructions. (2) Write a function returning a local string, verify NRVO. (3) Add <code>return std::move(s)</code> and see it break NRVO. (4) Write a tight loop with a lambda — verify the lambda body is inlined directly into the loop.</p>
+      </div>
+    </div>
+
+    <!-- NUANCES -->
+    <div class="section" id="sec-nuance">
+      <h2>Common nuances</h2>
+      <p class="tagline">The things that separate writing C++ from writing good C++.</p>
+
+      <h3>emplace_back vs push_back</h3>
+      <pre>std::vector&lt;std::string&gt; v;
+v.push_back("hello");       // constructs temporary string, moves into vector
+v.emplace_back("hello");    // constructs string in-place — one step fewer
+v.emplace_back(5, 'x');     // forwards args directly to string(count, char) ctor
+                             // result: "xxxxx" — no temporary ever created</pre>
+
+      <h3>reserve before bulk insertions</h3>
+      <pre>std::vector&lt;int&gt; v;
+v.reserve(10000);           // allocate once — no reallocations
+for (int i = 0; i &lt; 10000; i++) v.push_back(i);
+// Without reserve: ~14 reallocations, each copying all previous elements</pre>
+
+      <h3>Structured bindings (C++17)</h3>
+      <pre>std::map&lt;std::string, int&gt; scores = {{"alice", 95}, {"bob", 87}};
+for (const auto&amp; [name, score] : scores) {
+    std::cout &lt;&lt; name &lt;&lt; ": " &lt;&lt; score &lt;&lt; '\n';
+}
+
+auto [min_it, max_it] = std::minmax_element(v.begin(), v.end());</pre>
+
+      <h3>if constexpr (C++17)</h3>
+      <pre>template&lt;typename T&gt;
+std::string to_string_smart(T x) {
+    if constexpr (std::is_integral_v&lt;T&gt;)
+        return std::to_string(x);
+    else if constexpr (std::is_floating_point_v&lt;T&gt;)
+        return std::to_string(x);  // could format differently
+    else
+        return std::string(x);     // assume string-convertible
+    // dead branches are NOT instantiated — no compile error for invalid ops
+}</pre>
+
+      <h3>std::optional instead of magic values</h3>
+      <pre>// Bad: -1 as sentinel — ambiguous, error-prone
+int find_index(const std::vector&lt;int&gt;&amp; v, int x);  // returns -1 if not found
+
+// Good: explicit absence
+std::optional&lt;int&gt; find_index(const std::vector&lt;int&gt;&amp; v, int x) {
+    for (int i = 0; i &lt; (int)v.size(); i++)
+        if (v[i] == x) return i;
+    return std::nullopt;
+}
+
+if (auto idx = find_index(v, 7)) {
+    std::cout &lt;&lt; "found at " &lt;&lt; *idx;
+}</pre>
+
+      <h3>Prefer algorithms over raw loops</h3>
+      <pre>// Verbose, index-error-prone
+int sum = 0;
+for (size_t i = 0; i &lt; v.size(); i++) sum += v[i];
+
+// Intent is clear, compiler can auto-vectorize
+int sum = std::reduce(v.begin(), v.end());  // C++17
+
+// Find first negative
+auto it = std::find_if(v.begin(), v.end(), [](int x){ return x &lt; 0; });</pre>
+
+      <h3>'\n' not std::endl</h3>
+      <pre>std::cout &lt;&lt; x &lt;&lt; '\n';           // fast — just newline character
+std::cout &lt;&lt; x &lt;&lt; std::endl;      // flushes buffer — ~1000x slower in loops</pre>
+
+      <h3>Signed vs unsigned — silent bugs</h3>
+      <pre>std::vector&lt;int&gt; v = {1, 2, 3};
+for (int i = v.size() - 1; i &gt;= 0; i--) { /* ... */ }  // CORRECT
+
+// Bug: size_t is unsigned
+for (size_t i = v.size() - 1; i &gt;= 0; i--) { /* infinite loop! */ }
+// When i==0, i-- wraps to SIZE_MAX</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Self-audit exercise</div>
+        <p>Take any C++ code you've written. Hunt for: (1) every naked <code>new</code>/<code>delete</code>, (2) every <code>push_back</code> that could be <code>emplace_back</code>, (3) every <code>std::endl</code> in a loop, (4) every raw loop that could be an STL algorithm, (5) every <code>-1</code> sentinel that could be <code>std::optional</code>, (6) every unsigned loop counter that could underflow. Fix them all.</p>
+      </div>
+    </div>
+
+    <!-- STRINGS -->
+    <div class="section" id="sec-strings">
+      <h2>String problems in C++</h2>
+      <p class="tagline">std::string internals, string_view, sliding window, and the standard interview patterns.</p>
+
+      <h3>std::string essentials</h3>
+      <pre>std::string s = "hello world";
+s.size();              // 11 — O(1)
+s[2];                  // 'l' — no bounds check
+s.at(2);               // 'l' — throws std::out_of_range on OOB
+s.substr(6, 5);        // "world" — O(k), allocates new string
+s.find("world");       // 6 — O(n*m) naive, O(n) with good impl
+s.find("xyz");         // std::string::npos
+s += "!";              // amortized O(1)
+s.empty();             // false
+s.front(); s.back();   // 'h', '!'</pre>
+
+      <h3>string_view — avoid copies</h3>
+      <pre>#include &lt;string_view&gt;
+
+void process(std::string_view sv) {  // non-owning, no allocation
+    for (char c : sv) { /* ... */ }
+}
+
+process("literal string");           // ok — points directly to string literal
+process(some_std_string);            // ok — no copy made
+process(some_std_string.substr(2));  // WARNING: substr returns temporary string
+                                     // string_view must not outlive that temp</pre>
+      <div class="callout warn">Never store <code>string_view</code> as a member variable pointing at a temporary or local string. It doesn't own memory — dangling views are UB.</div>
+
+      <h3>Character frequency — two idioms</h3>
+      <pre>// Unordered map (general)
+std::unordered_map&lt;char,int&gt; freq;
+for (char c : s) freq[c]++;
+
+// Fixed array (ASCII strings — faster, O(1) space)
+std::array&lt;int, 128&gt; freq{};  // zero-initialized
+for (char c : s) freq[(unsigned char)c]++;</pre>
+
+      <h3>Sliding window template — O(n)</h3>
+      <pre>// Longest substring with at most K distinct chars
+int longest_k_distinct(const std::string&amp; s, int k) {
+    std::unordered_map&lt;char,int&gt; window;
+    int l = 0, ans = 0;
+    for (int r = 0; r &lt; (int)s.size(); r++) {
+        window[s[r]]++;
+        while ((int)window.size() &gt; k) {
+            if (--window[s[l]] == 0) window.erase(s[l]);
+            l++;
+        }
+        ans = std::max(ans, r - l + 1);
+    }
+    return ans;
+}
+
+// Same pattern for: minimum window substring, longest without repeating,
+// anagram in string, max consecutive ones with k flips</pre>
+
+      <h3>Two-pointer patterns</h3>
+      <pre>// Reverse in-place
+std::reverse(s.begin(), s.end());
+
+// Palindrome check
+bool is_palindrome(const std::string&amp; s) {
+    int l = 0, r = (int)s.size() - 1;
+    while (l &lt; r) {
+        if (s[l++] != s[r--]) return false;
+    }
+    return true;
+}
+// Or: std::equal(s.begin(), s.begin() + s.size()/2, s.rbegin())</pre>
+
+      <h3>Common operations</h3>
+      <pre>// Split by delimiter
+std::vector&lt;std::string&gt; split(const std::string&amp; s, char delim) {
+    std::vector&lt;std::string&gt; tokens;
+    std::stringstream ss(s);
+    std::string token;
+    while (std::getline(ss, token, delim)) tokens.push_back(token);
+    return tokens;
+}
+
+// Convert
+std::string ns = std::to_string(42);
+int n = std::stoi("42");
+double d = std::stod("3.14");
+
+// Lowercase
+std::transform(s.begin(), s.end(), s.begin(), ::tolower);</pre>
+
+      <h3>Small String Optimization (SSO)</h3>
+      <p>Most implementations store strings ≤15 chars inline in the string object — no heap allocation. This is why <code>sizeof(std::string)</code> is 24 or 32 bytes even when empty. SSO makes short-string operations dramatically faster — avoid assuming every string allocation hits the heap.</p>
+
+      <div class="ex-box">
+        <div class="ex-title">Exercise set</div>
+        <p>Implement in idiomatic C++17:<br>
+        1. Anagram check — O(n) time, O(1) space (assume ASCII).<br>
+        2. Minimum window substring (LeetCode 76) — sliding window.<br>
+        3. String compression: "aaabbc" → "a3b2c1" (in-place if possible).<br>
+        4. Valid parentheses with full bracket set <code>()[]{ }</code> using a stack.<br>
+        5. Longest palindromic substring — O(n) with expand-around-center.</p>
+      </div>
+    </div>
+
+    <!-- EXERCISES -->
+    <div class="section" id="sec-exercises">
+      <h2>Exercises by topic</h2>
+      <p class="tagline">Tiered by priority. Tier 1 before anything else.</p>
+
+      <h3>Tier 1 — must do (day 1-2)</h3>
+      <ol>
+        <li>Linked list with <code>unique_ptr&lt;Node&gt;</code> for <code>next</code>: push_front, pop_front, print, reverse in-place.</li>
+        <li>Generic <code>Stack&lt;T&gt;</code> backed by <code>vector</code>: <code>push(T&amp;&amp;)</code>, <code>pop()</code> returning <code>T</code>, <code>top() const</code>. No raw pointers.</li>
+        <li>LRU cache full implementation — list + unordered_map, O(1) all ops. Test eviction order.</li>
+        <li>Move-only <code>Buffer</code> class — delete copies, implement move ctor/assignment with noexcept. Verify in vector reallocation.</li>
+      </ol>
+
+      <h3>Tier 2 — high value (day 3-4)</h3>
+      <ol>
+        <li>Shape hierarchy: abstract base, Circle, Rectangle, stored as <code>vector&lt;unique_ptr&lt;Shape&gt;&gt;</code>.</li>
+        <li>Thread-safe LRU with <code>shared_mutex</code>. Run under ThreadSanitizer.</li>
+        <li><code>FixedArray&lt;T,N&gt;</code>: template class, operator[], begin/end, range-for compatible.</li>
+        <li>String: implement anagram check, minimum window substring, valid parentheses.</li>
+        <li>Binary tree with <code>unique_ptr</code> nodes: insert, inorder traversal, height, LCA.</li>
+      </ol>
+
+      <h3>Tier 3 — stretch / bonus</h3>
+      <ol>
+        <li>LFU cache from scratch: O(1) get, put, evict.</li>
+        <li>SPSC ring buffer: lock-free, fixed capacity, template.</li>
+        <li>Naive order book: bids/asks map, add/cancel, best bid/ask, simple matching.</li>
+        <li>CRTP base for compile-time polymorphism. Compare assembly to virtual version on Compiler Explorer.</li>
+      </ol>
+
+      <h3>LeetCode targets (C++17, idiomatic)</h3>
+      <table>
+        <tr><th>#</th><th>Problem</th><th>Key concept</th></tr>
+        <tr><td>146</td><td>LRU Cache</td><td>list + unordered_map</td></tr>
+        <tr><td>460</td><td>LFU Cache</td><td>multi-map freq buckets</td></tr>
+        <tr><td>76</td><td>Minimum Window Substring</td><td>sliding window</td></tr>
+        <tr><td>297</td><td>Serialize/Deserialize Binary Tree</td><td>tree + string manipulation</td></tr>
+        <tr><td>23</td><td>Merge K Sorted Lists</td><td>priority_queue + unique_ptr nodes</td></tr>
+        <tr><td>42</td><td>Trapping Rain Water</td><td>two pointer / stack</td></tr>
+        <tr><td>355</td><td>Design Twitter</td><td>multi-DS design</td></tr>
+        <tr><td>588</td><td>Design In-Memory File System</td><td>trie + map</td></tr>
+      </table>
+    </div>
+
+    <!-- REFERENCES -->
+    <div class="section" id="sec-refs">
+      <h2>References</h2>
+      <p class="tagline">Curated — high signal-to-noise for your timeline.</p>
+
+      <h3>Online — open right now</h3>
+      <p>
+        <a class="ref-link" href="https://en.cppreference.com" target="_blank">cppreference.com</a>
+        <a class="ref-link" href="https://godbolt.org" target="_blank">Compiler Explorer</a>
+        <a class="ref-link" href="https://herbsutter.com/gotw/" target="_blank">Herb Sutter GotW</a>
+        <a class="ref-link" href="https://hackingcpp.com/cpp/std/algorithms.html" target="_blank">hackingcpp algorithms</a>
+        <a class="ref-link" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines" target="_blank">C++ Core Guidelines</a>
+      </p>
+
+      <h3>Books — targeted reading only</h3>
+      <table>
+        <tr><th>Book</th><th>Read these items</th></tr>
+        <tr><td>Effective Modern C++ — Meyers</td><td>Items 1-5 (deduction), 11-17 (special functions), 18-22 (smart ptrs), 23-30 (move semantics). This is the book. ~120 pages of targeted reading.</td></tr>
+        <tr><td>C++ Primer — Lippman</td><td>Ch 12-13 if fundamentals feel unstable. Skip otherwise.</td></tr>
+      </table>
+
+      <h3>Practice platforms</h3>
+      <p>
+        <a class="ref-link" href="https://leetcode.com/problemset/?difficulty=MEDIUM" target="_blank">LeetCode Medium</a>
+        <a class="ref-link" href="https://exercism.org/tracks/cpp" target="_blank">Exercism C++ track</a>
+        <a class="ref-link" href="https://codeforces.com/problemset" target="_blank">Codeforces Div2 B/C</a>
+      </p>
+
+      <h3>Topic → canonical source</h3>
+      <table>
+        <tr><th>Topic</th><th>Go here</th></tr>
+        <tr><td>Smart pointers</td><td>Meyers Items 18-22 + GotW #89-91</td></tr>
+        <tr><td>Move semantics</td><td>Meyers Items 23-25 — these 3 items are essential</td></tr>
+        <tr><td>Template deduction</td><td>Meyers Items 1-3</td></tr>
+        <tr><td>STL algorithms</td><td>hackingcpp cheatsheet + cppreference examples</td></tr>
+        <tr><td>Struct layout</td><td>cppreference: object layout, alignof, alignas</td></tr>
+        <tr><td>Concurrency</td><td>cppreference: &lt;thread&gt;, &lt;mutex&gt;, &lt;atomic&gt;, &lt;shared_mutex&gt;</td></tr>
+        <tr><td>What compiles to what</td><td>godbolt.org — no substitute</td></tr>
+        <tr><td>Core guidelines (broad)</td><td>isocpp.github.io/CppCoreGuidelines</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('sec-' + item.dataset.sec).classList.add('active');
+      document.getElementById('content').scrollTop = 0;
+    });
+  });
+</script>
+</body>
+</html>

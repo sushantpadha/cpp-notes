@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWE OA Patterns — Jump Trading Prep</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fafaf8; --bg2: #f2f1ed; --bg3: #e8e7e2;
+    --text: #1a1a18; --text2: #4a4a46; --text3: #7a7a74;
+    --accent: #185FA5; --accent-bg: #e6f1fb; --accent-text: #0c447c;
+    --warn-bg: #faeeda; --warn-text: #633806; --warn-border: #ba7517;
+    --good-bg: #eaf3de; --good-text: #27500a; --good-border: #3b6d11;
+    --red-bg: #fcebeb; --red-text: #501313; --red-border: #a32d2d;
+    --border: #d4d3cc; --radius: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+  #app { display: flex; flex: 1; min-height: 0; }
+  #sidebar { width: 230px; min-width: 230px; border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 0; background: var(--bg2); }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--text3); padding: 12px 14px 4px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--text2); cursor: pointer; border-left: 2.5px solid transparent; line-height: 1.35; transition: background .1s, color .1s; }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { border-left-color: var(--accent); color: var(--text); background: var(--bg); font-weight: 500; }
+  .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); flex-shrink: 0; margin-top: 5px; }
+  .nav-item.active .nav-dot { background: var(--accent); }
+  #content { flex: 1; overflow-y: auto; padding: 28px 32px; max-width: 880px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .tagline { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+  h3 { font-size: 14px; font-weight: 600; color: var(--text); margin: 22px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  p { font-size: 13.5px; line-height: 1.7; color: var(--text2); margin-bottom: 10px; }
+  pre { background: #eeecea; border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; line-height: 1.65; overflow-x: auto; margin: 8px 0 14px; color: var(--text); }
+  code { font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; background: #eeecea; border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; color: var(--text); }
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-bg); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; margin: 12px 0; font-size: 13px; color: var(--accent-text); line-height: 1.6; }
+  .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+  .callout.good { border-left-color: var(--good-border); background: var(--good-bg); color: var(--good-text); }
+  .callout.red { border-left-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+  .ex-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 16px 0; }
+  .ex-title { font-size: 11px; font-weight: 600; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .07em; }
+  ul, ol { padding-left: 20px; margin-bottom: 10px; }
+  li { font-size: 13.5px; color: var(--text2); line-height: 1.85; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+  th { text-align: left; padding: 7px 10px; border-bottom: 1.5px solid var(--border); font-weight: 600; color: var(--text); font-size: 12px; background: var(--bg2); }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .inv-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin: 10px 0; font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .inv-label { font-size: 11px; font-weight: 600; color: var(--accent-text); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+  .edge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .edge-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+  .edge-card strong { color: var(--text); font-size: 12px; display: block; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <div class="sidebar-label">Core Patterns</div>
+    <div class="nav-item active" data-sec="pointers"><span class="nav-dot"></span>Pointer conventions &amp; invariants</div>
+    <div class="nav-item" data-sec="sliding"><span class="nav-dot"></span>Sliding window</div>
+    <div class="nav-item" data-sec="twoptr"><span class="nav-dot"></span>Two pointers</div>
+    <div class="nav-item" data-sec="prefix"><span class="nav-dot"></span>Prefix sums</div>
+    <div class="nav-item" data-sec="binary"><span class="nav-dot"></span>Binary search</div>
+    <div class="nav-item" data-sec="stack"><span class="nav-dot"></span>Monotonic stack/queue</div>
+    <div class="nav-item" data-sec="dp"><span class="nav-dot"></span>Dynamic programming</div>
+    <div class="sidebar-label">Data Structures</div>
+    <div class="nav-item" data-sec="hashmaps"><span class="nav-dot"></span>Hash maps &amp; sets</div>
+    <div class="nav-item" data-sec="heap"><span class="nav-dot"></span>Heaps &amp; priority queues</div>
+    <div class="nav-item" data-sec="trees"><span class="nav-dot"></span>Trees &amp; graphs</div>
+    <div class="sidebar-label">Meta</div>
+    <div class="nav-item" data-sec="edges"><span class="nav-dot"></span>Universal edge cases</div>
+    <div class="nav-item" data-sec="complexity"><span class="nav-dot"></span>Complexity targets</div>
+    <div class="nav-item" data-sec="approach"><span class="nav-dot"></span>Problem-solving process</div>
+  </div>
+
+  <div id="content">
+
+    <!-- POINTER CONVENTIONS -->
+    <div class="section active" id="sec-pointers">
+      <h2>Pointer conventions &amp; invariants</h2>
+      <p class="tagline">The single most common source of off-by-one errors. Pick a convention and hold it throughout.</p>
+
+      <h3>The two conventions — pick one per problem, never mix</h3>
+
+      <div class="inv-box">
+        <div class="inv-label">Convention A — half-open [lo, hi)</div>
+        <code>lo</code> is inclusive, <code>hi</code> is one-past-the-end.<br>
+        Length = <code>hi - lo</code>. Empty when <code>lo == hi</code>. Middle = <code>lo + (hi - lo) / 2</code>.<br>
+        <strong>Used by:</strong> STL iterators, Python ranges, most standard algorithms.
+      </div>
+
+      <div class="inv-box">
+        <div class="inv-label">Convention B — closed [lo, hi]</div>
+        <code>lo</code> and <code>hi</code> both inclusive.<br>
+        Length = <code>hi - lo + 1</code>. Empty when <code>lo > hi</code>. Middle = <code>lo + (hi - lo) / 2</code>.<br>
+        <strong>Used by:</strong> segment trees, many DP range problems, most competitive programming.
+      </div>
+
+      <div class="callout warn">Never switch conventions mid-function. The bug always lives at the boundary where you forgot which one you're using.</div>
+
+      <h3>Half-open [lo, hi) — canonical examples</h3>
+      <pre>// Binary search — half-open
+int lo = 0, hi = n;  // hi = n, not n-1
+while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (check(mid)) hi = mid;   // mid excluded from right half
+    else            lo = mid + 1;
+}
+// Loop ends: lo == hi — the answer
+
+// Iteration
+for (int i = lo; i < hi; i++) { }  // i < hi, not i <= hi
+
+// Subarray [l, r) has length r - l
+// Subarray [l, r) is empty when l == r</pre>
+
+      <h3>Closed [lo, hi] — canonical examples</h3>
+      <pre>// Binary search — closed
+int lo = 0, hi = n - 1;
+while (lo <= hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (arr[mid] == target) return mid;
+    else if (arr[mid] < target) lo = mid + 1;
+    else                        hi = mid - 1;
+}
+// Loop ends: lo > hi — not found
+
+// Subarray [l, r] has length r - l + 1
+// Subarray [l, r] is empty when l > r</pre>
+
+      <h3>Middle index — always use this form</h3>
+      <pre>int mid = lo + (hi - lo) / 2;   // CORRECT — no overflow
+int mid = (lo + hi) / 2;        // BUG: lo + hi overflows for large indices</pre>
+
+      <h3>The invariant mindset</h3>
+      <p>Before writing a loop, state the invariant explicitly — what is true at the start of every iteration? When the loop ends, what does that invariant tell you about the answer? This is how you avoid off-by-one errors systematically rather than by luck.</p>
+      <pre>// Example: find first index where arr[i] >= target (lower_bound)
+// Invariant: arr[lo-1] < target, arr[hi] >= target (always)
+// Initially: lo=0 (nothing to left), hi=n (nothing to right satisfies it yet)
+int lo = 0, hi = n;
+while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (arr[mid] >= target) hi = mid;   // mid satisfies, could be answer
+    else                    lo = mid + 1; // mid doesn't, answer is strictly right
+}
+// lo == hi — first index satisfying arr[i] >= target, or n if none</pre>
+
+      <div class="ex-box">
+        <div class="ex-title">Invariant drill</div>
+        <p>Before solving any binary search problem, write two lines:<br>
+        "At start of each iteration: _____ is true."<br>
+        "When lo == hi (or lo > hi): the answer is _____."<br>
+        If you can't fill these in, you don't have the solution yet.</p>
+      </div>
+    </div>
+
+    <!-- SLIDING WINDOW -->
+    <div class="section" id="sec-sliding">
+      <h2>Sliding window</h2>
+      <p class="tagline">Contiguous subarray/substring problems. O(n) via expand right, shrink left.</p>
+
+      <h3>When to use it</h3>
+      <p>The answer is a contiguous subarray or substring. The constraint is monotone — as the window grows, the constraint can only get worse (or stay same), not improve. If shrinking the left pointer can restore validity, sliding window works.</p>
+
+      <h3>The two variants</h3>
+      <table>
+        <tr><th>Variant</th><th>When</th><th>Loop structure</th></tr>
+        <tr><td>Fixed size window</td><td>Window size k is given</td><td>Advance both pointers together</td></tr>
+        <tr><td>Variable size window</td><td>Find min/max window satisfying constraint</td><td>Expand r, shrink l until valid/invalid</td></tr>
+      </table>
+
+      <h3>Fixed window template</h3>
+      <pre>// Max sum of subarray of size k
+int max_sum_k(vector&lt;int&gt;& a, int k) {
+    int sum = 0;
+    for (int i = 0; i < k; i++) sum += a[i];  // first window
+    int best = sum;
+    for (int r = k; r < (int)a.size(); r++) {
+        sum += a[r] - a[r - k];  // slide: add new, remove old
+        best = max(best, sum);
+    }
+    return best;
+}</pre>
+
+      <h3>Variable window — find minimum window</h3>
+      <pre>// Minimum window substring containing all chars of t — O(n)
+string min_window(const string& s, const string& t) {
+    unordered_map&lt;char,int&gt; need, window;
+    for (char c : t) need[c]++;
+    int have = 0, total = need.size();
+    int best_l = -1, best_len = INT_MAX;
+    int l = 0;
+
+    for (int r = 0; r < (int)s.size(); r++) {
+        char c = s[r];
+        window[c]++;
+        if (need.count(c) && window[c] == need[c]) have++;  // just satisfied c
+
+        while (have == total) {  // window is valid — try to shrink
+            if (r - l + 1 < best_len) { best_l = l; best_len = r - l + 1; }
+            char lc = s[l++];
+            window[lc]--;
+            if (need.count(lc) && window[lc] < need[lc]) have--;  // broke c
+        }
+    }
+    return best_l == -1 ? "" : s.substr(best_l, best_len);
+}</pre>
+
+      <h3>Variable window — find maximum window</h3>
+      <pre>// Longest substring with at most k distinct chars
+int longest_k_distinct(const string& s, int k) {
+    unordered_map&lt;char,int&gt; freq;
+    int l = 0, ans = 0;
+    for (int r = 0; r < (int)s.size(); r++) {
+        freq[s[r]]++;
+        while ((int)freq.size() > k) {       // window invalid — shrink
+            if (--freq[s[l]] == 0) freq.erase(s[l]);
+            l++;
+        }
+        ans = max(ans, r - l + 1);           // window valid — record
+    }
+    return ans;
+}</pre>
+
+      <div class="inv-box">
+        <div class="inv-label">Sliding window invariant</div>
+        At start of each outer iteration: <code>[l, r)</code> is the current window. After the inner while: <code>[l, r]</code> is either the tightest valid window (min variant) or the largest valid window ending at r (max variant).
+      </div>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Empty string/array</strong>Return 0 or "" immediately. Check before any loop.</div>
+        <div class="edge-card"><strong>k = 0 or k > n</strong>Return 0 or handle as degenerate case before main logic.</div>
+        <div class="edge-card"><strong>All same characters</strong>Window might expand to entire string — verify your shrink logic handles this.</div>
+        <div class="edge-card"><strong>t not in s (min window)</strong>Ensure you return "" not a garbage substr. Check best_l == -1.</div>
+      </div>
+    </div>
+
+    <!-- TWO POINTERS -->
+    <div class="section" id="sec-twoptr">
+      <h2>Two pointers</h2>
+      <p class="tagline">Opposite ends or same-direction — reduce O(n²) search to O(n).</p>
+
+      <h3>Opposite ends — sorted array problems</h3>
+      <pre>// Two sum in sorted array
+pair&lt;int,int&gt; two_sum_sorted(vector&lt;int&gt;& a, int target) {
+    int l = 0, r = (int)a.size() - 1;
+    while (l < r) {
+        int s = a[l] + a[r];
+        if      (s == target) return {l, r};
+        else if (s < target)  l++;   // need more: advance left
+        else                  r--;   // need less: retreat right
+    }
+    return {-1, -1};
+}
+// Invariant: answer (if exists) is always within [l, r]</pre>
+
+      <h3>Same direction — fast/slow (Floyd's cycle)</h3>
+      <pre>// Detect cycle in linked list
+bool has_cycle(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
+}
+
+// Find middle of linked list
+ListNode* middle(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+    while (fast->next && fast->next->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    return slow;  // slow is at middle (or left-middle for even length)
+}</pre>
+
+      <h3>Same direction — read/write pointer</h3>
+      <pre>// Remove duplicates from sorted array in-place — O(n), O(1)
+// write points to where next unique goes
+// read scans forward
+int remove_duplicates(vector&lt;int&gt;& a) {
+    if (a.empty()) return 0;
+    int write = 1;
+    for (int read = 1; read < (int)a.size(); read++) {
+        if (a[read] != a[write - 1]) {
+            a[write++] = a[read];
+        }
+    }
+    return write;  // new length
+}
+// Invariant: a[0..write-1] contains unique elements seen so far</pre>
+
+      <h3>Three-sum pattern</h3>
+      <pre>// 3Sum: find all triplets summing to 0 — O(n²)
+vector&lt;vector&lt;int&gt;&gt; three_sum(vector&lt;int&gt;& a) {
+    sort(a.begin(), a.end());
+    vector&lt;vector&lt;int&gt;&gt; res;
+    for (int i = 0; i < (int)a.size() - 2; i++) {
+        if (i > 0 && a[i] == a[i-1]) continue;  // skip duplicate i
+        int l = i+1, r = (int)a.size()-1;
+        while (l < r) {
+            int s = a[i] + a[l] + a[r];
+            if (s == 0) {
+                res.push_back({a[i], a[l], a[r]});
+                while (l < r && a[l] == a[l+1]) l++;  // skip dup l
+                while (l < r && a[r] == a[r-1]) r--;  // skip dup r
+                l++; r--;
+            } else if (s < 0) l++;
+            else r--;
+        }
+    }
+    return res;
+}</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Array length 0 or 1</strong>Two pointer never enters loop — return immediately with correct base case.</div>
+        <div class="edge-card"><strong>All elements same</strong>Duplicate-skip logic must handle this. Test {0,0,0} for 3Sum.</div>
+        <div class="edge-card"><strong>l crossing r</strong>Loop condition must be l &lt; r (not ≤) for opposite-ends pattern.</div>
+        <div class="edge-card"><strong>Overflow in sum</strong>Use long long if values can be ±10⁹ and you're summing triples.</div>
+      </div>
+    </div>
+
+    <!-- PREFIX SUMS -->
+    <div class="section" id="sec-prefix">
+      <h2>Prefix sums</h2>
+      <p class="tagline">O(1) range queries after O(n) preprocessing. One of the most underused patterns.</p>
+
+      <h3>1D prefix sum</h3>
+      <pre>// prefix[i] = a[0] + a[1] + ... + a[i-1]  (one-indexed, prefix[0] = 0)
+vector&lt;int&gt; build_prefix(const vector&lt;int&gt;& a) {
+    int n = a.size();
+    vector&lt;int&gt; pre(n + 1, 0);
+    for (int i = 0; i < n; i++) pre[i+1] = pre[i] + a[i];
+    return pre;
+}
+
+// Sum of a[l..r] inclusive:
+int range_sum(const vector&lt;int&gt;& pre, int l, int r) {
+    return pre[r+1] - pre[l];
+}
+// Why r+1 and l (not l+1): pre[r+1] = sum of [0,r], pre[l] = sum of [0,l-1]
+// Difference = sum of [l, r]. Draw it out once, remember forever.</pre>
+
+      <div class="callout">One-indexed prefix array (size n+1, prefix[0]=0) is almost always cleaner than zero-indexed. It eliminates the "is l-1 valid?" check.</div>
+
+      <h3>Subarray sum equals k — prefix + hashmap</h3>
+      <pre>// Count subarrays with sum == k — O(n)
+int subarray_sum_k(const vector&lt;int&gt;& a, int k) {
+    unordered_map&lt;int,int&gt; count;
+    count[0] = 1;  // empty prefix has sum 0
+    int sum = 0, ans = 0;
+    for (int x : a) {
+        sum += x;
+        ans += count[sum - k];  // subarrays ending here with sum k
+        count[sum]++;
+    }
+    return ans;
+}
+// Invariant: count[s] = number of prefixes with sum s seen so far
+// If current prefix sum is 'sum' and we want subarray sum k,
+// we need a previous prefix with sum (sum - k)</pre>
+
+      <h3>2D prefix sum</h3>
+      <pre>// prefix[i][j] = sum of rectangle (0,0) to (i-1,j-1)
+vector&lt;vector&lt;int&gt;&gt; build_2d(const vector&lt;vector&lt;int&gt;&gt;& a) {
+    int m = a.size(), n = a[0].size();
+    vector&lt;vector&lt;int&gt;&gt; p(m+1, vector&lt;int&gt;(n+1, 0));
+    for (int i = 1; i <= m; i++)
+        for (int j = 1; j <= n; j++)
+            p[i][j] = a[i-1][j-1] + p[i-1][j] + p[i][j-1] - p[i-1][j-1];
+    return p;
+}
+// Sum of submatrix (r1,c1) to (r2,c2) inclusive (0-indexed):
+int rect_sum(auto& p, int r1, int c1, int r2, int c2) {
+    return p[r2+1][c2+1] - p[r1][c2+1] - p[r2+1][c1] + p[r1][c1];
+}</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Empty array</strong>prefix has size 1 (just the 0). Range queries shouldn't be called — check caller.</div>
+        <div class="edge-card"><strong>Negative numbers</strong>Prefix sums still work fine — just can't use binary search on them (non-monotone).</div>
+        <div class="edge-card"><strong>k = 0 (subarray sum)</strong>Counts subarrays summing to zero. count[0]=1 initialization handles the empty prefix case.</div>
+        <div class="edge-card"><strong>Overflow</strong>For large n with large values, use long long for prefix array.</div>
+      </div>
+    </div>
+
+    <!-- BINARY SEARCH -->
+    <div class="section" id="sec-binary">
+      <h2>Binary search</h2>
+      <p class="tagline">Not just sorted arrays — any monotone predicate. The pattern is always the same.</p>
+
+      <h3>The universal template — search on answer</h3>
+      <pre>// "Find the smallest x such that predicate(x) is true"
+// Predicate must be: false false false ... true true true (monotone)
+// Half-open convention
+int lo = min_possible, hi = max_possible + 1;  // hi is one-past-end
+while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (predicate(mid)) hi = mid;   // mid works, but maybe smaller works too
+    else                lo = mid + 1;
+}
+// lo == hi == answer. If predicate was never true, lo == max_possible + 1</pre>
+
+      <h3>std::lower_bound and upper_bound</h3>
+      <pre>vector&lt;int&gt; a = {1, 3, 3, 5, 7};
+// lower_bound: first element >= val
+auto it = lower_bound(a.begin(), a.end(), 3);
+// *it == 3, index = 2
+
+// upper_bound: first element > val
+auto it2 = upper_bound(a.begin(), a.end(), 3);
+// *it2 == 5, index = 4
+
+// Count occurrences of val:
+int cnt = upper_bound(a.begin(), a.end(), 3)
+        - lower_bound(a.begin(), a.end(), 3);  // = 2
+
+// Insert position to keep sorted:
+int pos = lower_bound(a.begin(), a.end(), 4) - a.begin();  // = 3</pre>
+
+      <h3>Binary search on real-valued answer</h3>
+      <pre>// "Find minimum time T such that we can finish all tasks in T"
+double lo = 0, hi = 1e9;
+for (int iter = 0; iter < 100; iter++) {  // 100 iterations = ~1e-30 precision
+    double mid = (lo + hi) / 2.0;
+    if (can_finish(mid)) hi = mid;
+    else                 lo = mid;
+}
+// answer ≈ lo ≈ hi</pre>
+
+      <h3>Common "binary search on answer" problems</h3>
+      <ul>
+        <li>Minimum maximum subarray sum (partition array into k parts)</li>
+        <li>Koko eating bananas / capacity to ship packages</li>
+        <li>Find peak element</li>
+        <li>Sqrt, power, nth root</li>
+        <li>Median of two sorted arrays</li>
+      </ul>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>lo/hi initialization</strong>hi must be strictly larger than any possible answer (one-past-end). If off by one, the answer gets excluded.</div>
+        <div class="edge-card"><strong>Infinite loop</strong>If predicate(mid) maps to lo=mid (not lo=mid+1), can loop forever when hi=lo+1. Always advance by at least 1.</div>
+        <div class="edge-card"><strong>All false / all true</strong>If predicate never true: lo == original hi. If always true: lo == original lo. Handle these before returning.</div>
+        <div class="edge-card"><strong>Overflow in mid</strong>Use lo + (hi - lo) / 2, never (lo + hi) / 2.</div>
+      </div>
+    </div>
+
+    <!-- MONOTONIC STACK -->
+    <div class="section" id="sec-stack">
+      <h2>Monotonic stack / deque</h2>
+      <p class="tagline">Next greater element, largest rectangle, sliding window max — all fall to this pattern.</p>
+
+      <h3>Monotonic stack — next greater element</h3>
+      <pre>// For each element, find the index of the next greater element to its right
+// Stack maintains indices of elements with no "next greater" found yet
+vector&lt;int&gt; next_greater(const vector&lt;int&gt;& a) {
+    int n = a.size();
+    vector&lt;int&gt; res(n, -1);
+    stack&lt;int&gt; st;  // stores indices, a[st.top()] decreasing
+
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.top()] < a[i]) {
+            res[st.top()] = i;  // i is next greater for st.top()
+            st.pop();
+        }
+        st.push(i);
+    }
+    return res;  // remaining indices in stack have no next greater (-1)
+}
+// Invariant: stack is monotonically non-increasing (by value)</pre>
+
+      <h3>Largest rectangle in histogram — O(n)</h3>
+      <pre>int largest_rect(const vector&lt;int&gt;& h) {
+    stack&lt;int&gt; st;  // indices, heights increasing
+    int ans = 0;
+    int n = h.size();
+
+    for (int i = 0; i <= n; i++) {
+        int cur = (i == n) ? 0 : h[i];  // sentinel 0 at end flushes stack
+        while (!st.empty() && h[st.top()] > cur) {
+            int height = h[st.top()]; st.pop();
+            int width = st.empty() ? i : i - st.top() - 1;
+            ans = max(ans, height * width);
+        }
+        st.push(i);
+    }
+    return ans;
+}</pre>
+
+      <h3>Sliding window maximum — monotonic deque, O(n)</h3>
+      <pre>// Max of each window of size k
+vector&lt;int&gt; sliding_max(const vector&lt;int&gt;& a, int k) {
+    deque&lt;int&gt; dq;  // indices, a[dq.front()] is max of current window
+    vector&lt;int&gt; res;
+
+    for (int i = 0; i < (int)a.size(); i++) {
+        // Remove elements outside window
+        while (!dq.empty() && dq.front() < i - k + 1) dq.pop_front();
+        // Remove elements smaller than current (they'll never be max)
+        while (!dq.empty() && a[dq.back()] < a[i]) dq.pop_back();
+        dq.push_back(i);
+        if (i >= k - 1) res.push_back(a[dq.front()]);
+    }
+    return res;
+}
+// Invariant: deque contains indices of a non-increasing subsequence,
+//            all within the current window</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Sentinel values</strong>Appending 0 at end (histogram) or INT_MIN flushes remaining stack elements. Forgetting this leaves unprocessed elements.</div>
+        <div class="edge-card"><strong>Equal elements</strong>Decide: strictly increasing or non-decreasing stack? For "next greater or equal" use strictly increasing stack.</div>
+        <div class="edge-card"><strong>k = 1 (sliding max)</strong>Each window is one element — deque just holds each index in turn. Verify your output has n elements.</div>
+        <div class="edge-card"><strong>Stack stores indices not values</strong>Store indices so you can compute widths and check window bounds. Values lose positional info.</div>
+      </div>
+    </div>
+
+    <!-- DP -->
+    <div class="section" id="sec-dp">
+      <h2>Dynamic programming</h2>
+      <p class="tagline">State definition is everything. Get that right and the transition follows.</p>
+
+      <h3>The DP process</h3>
+      <ol>
+        <li><strong>Define state:</strong> dp[i] means "______ considering first i elements". Write this out explicitly.</li>
+        <li><strong>Write transition:</strong> Express dp[i] in terms of dp[j] for j &lt; i.</li>
+        <li><strong>Initialize:</strong> dp[0] or dp[1] — the base case. Empty input usually returns 0 or 1.</li>
+        <li><strong>Answer:</strong> Is it dp[n]? max(dp[i])? Sum? Know before you code.</li>
+      </ol>
+
+      <h3>Classic 1: longest increasing subsequence — O(n log n)</h3>
+      <pre>// tails[i] = smallest tail of any IS of length i+1
+int lis(const vector&lt;int&gt;& a) {
+    vector&lt;int&gt; tails;
+    for (int x : a) {
+        auto it = lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) tails.push_back(x);
+        else                   *it = x;
+    }
+    return tails.size();
+}
+// tails is always sorted — that's why binary search works</pre>
+
+      <h3>Classic 2: 0/1 knapsack</h3>
+      <pre>// dp[w] = max value using capacity w
+// Iterate items outer, capacity inner (decreasing to prevent reuse)
+int knapsack(int W, vector&lt;int&gt;& wt, vector&lt;int&gt;& val) {
+    vector&lt;int&gt; dp(W + 1, 0);
+    for (int i = 0; i < (int)wt.size(); i++)
+        for (int w = W; w >= wt[i]; w--)   // DECREASING — no reuse
+            dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);
+    return dp[W];
+}
+// If inner loop were increasing: unbounded knapsack (items reusable)</pre>
+
+      <h3>Classic 3: edit distance</h3>
+      <pre>// dp[i][j] = min ops to convert s[0..i-1] to t[0..j-1]
+int edit_dist(const string& s, const string& t) {
+    int m = s.size(), n = t.size();
+    vector&lt;vector&lt;int&gt;&gt; dp(m+1, vector&lt;int&gt;(n+1));
+    for (int i = 0; i <= m; i++) dp[i][0] = i;
+    for (int j = 0; j <= n; j++) dp[0][j] = j;
+    for (int i = 1; i <= m; i++)
+        for (int j = 1; j <= n; j++) {
+            if (s[i-1] == t[j-1]) dp[i][j] = dp[i-1][j-1];
+            else dp[i][j] = 1 + min({dp[i-1][j],    // delete
+                                     dp[i][j-1],    // insert
+                                     dp[i-1][j-1]}); // replace
+        }
+    return dp[m][n];
+}</pre>
+
+      <h3>Space optimization pattern</h3>
+      <pre>// Many 2D DP only need previous row — reduce O(mn) space to O(n)
+// Replace dp[i][j] with dp[j], iterate carefully
+// When you see dp[i][j] = f(dp[i-1][...]), use a 1D rolling array</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Empty input</strong>dp[0] base case must be correct. Usually 0 for count/sum, 1 for product, "" for string.</div>
+        <div class="edge-card"><strong>Single element</strong>Often a special case — verify your transition handles n=1 without array OOB.</div>
+        <div class="edge-card"><strong>Negative values in DP</strong>Initialize to INT_MIN/2 (not INT_MIN — adding 1 overflows) for max problems, INT_MAX/2 for min.</div>
+        <div class="edge-card"><strong>Counting vs optimizing</strong>Counting DP initializes dp[0]=1 (empty set = 1 way). Optimization DP initializes to 0 or -INF/+INF.</div>
+      </div>
+    </div>
+
+    <!-- HASH MAPS -->
+    <div class="section" id="sec-hashmaps">
+      <h2>Hash maps &amp; sets</h2>
+      <p class="tagline">The O(1) lookup workhorse. Know when it's the right tool and when it isn't.</p>
+
+      <h3>The four standard uses</h3>
+      <pre>unordered_map&lt;K,V&gt; mp;
+
+// 1. Frequency count
+for (auto x : arr) mp[x]++;
+
+// 2. First occurrence index
+for (int i = 0; i &lt; n; i++) if (!mp.count(arr[i])) mp[arr[i]] = i;
+
+// 3. Complement lookup (two sum)
+for (int i = 0; i &lt; n; i++) {
+    if (mp.count(target - arr[i])) return {mp[target - arr[i]], i};
+    mp[arr[i]] = i;
+}
+
+// 4. Grouping (group anagrams)
+unordered_map&lt;string, vector&lt;string&gt;&gt; groups;
+for (auto& s : strs) {
+    string key = s; sort(key.begin(), key.end());
+    groups[key].push_back(s);
+}</pre>
+
+      <h3>unordered_map vs map</h3>
+      <table>
+        <tr><th></th><th>unordered_map</th><th>map</th></tr>
+        <tr><td>Lookup</td><td>O(1) avg</td><td>O(log n)</td></tr>
+        <tr><td>Insert</td><td>O(1) avg</td><td>O(log n)</td></tr>
+        <tr><td>Ordered iteration</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Worst case</td><td>O(n) with hash collisions</td><td>O(log n) always</td></tr>
+        <tr><td>Use when</td><td>Speed, order doesn't matter</td><td>Need sorted order, range queries</td></tr>
+      </table>
+
+      <h3>Common pitfalls</h3>
+      <pre>// mp[key] default-inserts 0 even if you're just checking
+if (mp[key] > 0) { }  // BUG: creates entry with value 0 if key absent
+
+// Use count() or find() for existence check:
+if (mp.count(key)) { }           // safe
+if (mp.find(key) != mp.end()) { } // same, also gives iterator
+
+// Iterating while modifying — undefined behavior
+// Collect keys to erase first, then erase after loop</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Custom hash needed</strong>Pairs, tuples, custom structs need a hash function or use map instead.</div>
+        <div class="edge-card"><strong>Erasing during iteration</strong>Use <code>it = mp.erase(it)</code> pattern or collect and erase separately.</div>
+        <div class="edge-card"><strong>Integer overflow as key</strong>Use long long keys for large values or combined indices.</div>
+        <div class="edge-card"><strong>mp[k]++ on non-existent key</strong>This is fine — inserts 0 then increments to 1. Intentional in frequency counting.</div>
+      </div>
+    </div>
+
+    <!-- HEAP -->
+    <div class="section" id="sec-heap">
+      <h2>Heaps &amp; priority queues</h2>
+      <p class="tagline">Top-k problems, merge k sorted lists, median maintenance.</p>
+
+      <h3>priority_queue in C++</h3>
+      <pre>// Max-heap (default)
+priority_queue&lt;int&gt; maxh;
+maxh.push(3); maxh.push(1); maxh.push(4);
+maxh.top();   // 4
+maxh.pop();   // removes 4
+
+// Min-heap
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minh;
+
+// Custom comparator (min-heap by second element of pair)
+auto cmp = [](pair&lt;int,int&gt; a, pair&lt;int,int&gt; b) {
+    return a.second > b.second;  // greater = min-heap
+};
+priority_queue&lt;pair&lt;int,int&gt;, vector&lt;pair&lt;int,int&gt;&gt;, decltype(cmp)&gt; pq(cmp);</pre>
+
+      <h3>Top-k elements — O(n log k)</h3>
+      <pre>// k largest elements
+vector&lt;int&gt; top_k(const vector&lt;int&gt;& a, int k) {
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minh;  // min-heap of size k
+    for (int x : a) {
+        minh.push(x);
+        if ((int)minh.size() > k) minh.pop();  // evict smallest
+    }
+    vector&lt;int&gt; res;
+    while (!minh.empty()) { res.push_back(minh.top()); minh.pop(); }
+    return res;
+}
+// Why min-heap for k largest? The top is the smallest of the k largest,
+// so we can efficiently evict elements smaller than our current k-th largest.</pre>
+
+      <h3>Median of a stream — two heaps</h3>
+      <pre>// Lower half: max-heap. Upper half: min-heap.
+// Invariant: maxh.size() == minh.size() or maxh.size() == minh.size() + 1
+priority_queue&lt;int&gt; maxh;
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minh;
+
+void add_num(int x) {
+    maxh.push(x);
+    minh.push(maxh.top()); maxh.pop();  // balance: push max of lower to upper
+    if (maxh.size() < minh.size()) {
+        maxh.push(minh.top()); minh.pop();  // rebalance
+    }
+}
+double get_median() {
+    if (maxh.size() > minh.size()) return maxh.top();
+    return (maxh.top() + minh.top()) / 2.0;
+}</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>k > n</strong>Return all elements. Check before building heap.</div>
+        <div class="edge-card"><strong>k = 0</strong>Return empty. Guard at top of function.</div>
+        <div class="edge-card"><strong>Duplicate values</strong>Heaps handle duplicates fine — no deduplication occurs unless you explicitly skip.</div>
+        <div class="edge-card"><strong>Comparator direction</strong>Max-heap: a &lt; b returns min (default less&lt;&gt;). Min-heap: a &gt; b (greater&lt;&gt;). It's inverted from intuition.</div>
+      </div>
+    </div>
+
+    <!-- TREES & GRAPHS -->
+    <div class="section" id="sec-trees">
+      <h2>Trees &amp; graphs</h2>
+      <p class="tagline">BFS for shortest path / level order. DFS for connectivity, cycles, topo sort.</p>
+
+      <h3>BFS template</h3>
+      <pre>// Shortest path in unweighted graph
+vector&lt;int&gt; bfs_dist(int src, int n, vector&lt;vector&lt;int&gt;&gt;& adj) {
+    vector&lt;int&gt; dist(n, -1);
+    queue&lt;int&gt; q;
+    dist[src] = 0;
+    q.push(src);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : adj[u]) {
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;  // dist[i] = -1 if unreachable
+}</pre>
+
+      <h3>DFS template (iterative)</h3>
+      <pre>void dfs(int src, vector&lt;vector&lt;int&gt;&gt;& adj, vector&lt;bool&gt;& visited) {
+    stack&lt;int&gt; st;
+    st.push(src);
+    while (!st.empty()) {
+        int u = st.top(); st.pop();
+        if (visited[u]) continue;
+        visited[u] = true;
+        for (int v : adj[u]) if (!visited[v]) st.push(v);
+    }
+}</pre>
+
+      <h3>Binary tree traversals</h3>
+      <pre>// Inorder iterative (avoids stack overflow for deep trees)
+vector&lt;int&gt; inorder(TreeNode* root) {
+    vector&lt;int&gt; res;
+    stack&lt;TreeNode*&gt; st;
+    TreeNode* cur = root;
+    while (cur || !st.empty()) {
+        while (cur) { st.push(cur); cur = cur->left; }
+        cur = st.top(); st.pop();
+        res.push_back(cur->val);
+        cur = cur->right;
+    }
+    return res;
+}
+
+// Level order (BFS on tree)
+vector&lt;vector&lt;int&gt;&gt; level_order(TreeNode* root) {
+    if (!root) return {};
+    vector&lt;vector&lt;int&gt;&gt; res;
+    queue&lt;TreeNode*&gt; q;
+    q.push(root);
+    while (!q.empty()) {
+        int sz = q.size();  // snapshot size = nodes at this level
+        res.push_back({});
+        for (int i = 0; i < sz; i++) {
+            auto node = q.front(); q.pop();
+            res.back().push_back(node->val);
+            if (node->left)  q.push(node->left);
+            if (node->right) q.push(node->right);
+        }
+    }
+    return res;
+}</pre>
+
+      <h3>Union-Find for connectivity</h3>
+      <pre>struct UF {
+    vector&lt;int&gt; parent, rank;
+    UF(int n) : parent(n), rank(n, 0) { iota(parent.begin(), parent.end(), 0); }
+    int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);  // path compression
+        return parent[x];
+    }
+    bool unite(int x, int y) {
+        x = find(x); y = find(y);
+        if (x == y) return false;
+        if (rank[x] < rank[y]) swap(x, y);
+        parent[y] = x;
+        if (rank[x] == rank[y]) rank[x]++;
+        return true;
+    }
+    bool connected(int x, int y) { return find(x) == find(y); }
+};</pre>
+
+      <h3>Edge cases</h3>
+      <div class="edge-grid">
+        <div class="edge-card"><strong>Null root</strong>Every tree function must handle root == nullptr first line. Return 0, {}, or false as appropriate.</div>
+        <div class="edge-card"><strong>Disconnected graph</strong>BFS/DFS from single source won't visit all nodes. Outer loop over all unvisited nodes.</div>
+        <div class="edge-card"><strong>Cycles in graph</strong>DFS needs visited array or it loops forever. In directed graphs: use 3-color (unvisited/in-stack/done) for cycle detection.</div>
+        <div class="edge-card"><strong>Single node tree</strong>Left and right are null. Height = 0 or 1 depending on your definition — be consistent.</div>
+      </div>
+    </div>
+
+    <!-- UNIVERSAL EDGE CASES -->
+    <div class="section" id="sec-edges">
+      <h2>Universal edge cases</h2>
+      <p class="tagline">Run this checklist mentally before submitting every problem.</p>
+
+      <h3>Input edge cases — check every time</h3>
+      <table>
+        <tr><th>Case</th><th>What to check</th></tr>
+        <tr><td>n = 0, empty string</td><td>Does your function return before any loop? No OOB on a[0]?</td></tr>
+        <tr><td>n = 1, single char</td><td>Loops that rely on i-1 or i+1 — valid?</td></tr>
+        <tr><td>All same elements</td><td>Duplicate-skip logic, window that expands to full array.</td></tr>
+        <tr><td>All negative / all zero</td><td>Max subarray, product problems — negative * negative = positive.</td></tr>
+        <tr><td>Sorted ascending</td><td>Best case or worst case for your algorithm?</td></tr>
+        <tr><td>Sorted descending</td><td>Opposite of above.</td></tr>
+        <tr><td>Already a palindrome</td><td>Palindrome / two-pointer problems — l crosses r correctly?</td></tr>
+        <tr><td>Target not in array</td><td>Binary search / find — return -1, npos, nullopt not garbage.</td></tr>
+        <tr><td>Overflow: int × int</td><td>Use long long when multiplying values that could be ~10⁹.</td></tr>
+        <tr><td>Unsigned underflow</td><td>size_t - 1 when size = 0 wraps to huge number.</td></tr>
+      </table>
+
+      <h3>Complexity edge cases</h3>
+      <table>
+        <tr><th>Pattern</th><th>Edge that breaks naive solution</th></tr>
+        <tr><td>O(n²) nested loop</td><td>n = 10⁵ → 10¹⁰ ops → TLE. Need O(n log n) or O(n).</td></tr>
+        <tr><td>Recursive DFS</td><td>n = 10⁵ chain graph → stack overflow. Use iterative DFS.</td></tr>
+        <tr><td>String concatenation in loop</td><td>s += char inside loop is O(n²) for strings. Use ostringstream or vector&lt;char&gt; + string(v.begin(), v.end()).</td></tr>
+        <tr><td>unordered_map with bad hash</td><td>Adversarial inputs can cause O(n) per lookup. Use map for safety in contest.</td></tr>
+      </table>
+
+      <h3>Quick mental test before submitting</h3>
+      <ol>
+        <li>Empty input?</li>
+        <li>Single element?</li>
+        <li>Maximum input size — does my complexity hold?</li>
+        <li>Any integer overflow?</li>
+        <li>Any unsigned integer that could underflow?</li>
+        <li>Any uninitialized variable or array element?</li>
+        <li>Does the function return the right thing when nothing is found?</li>
+      </ol>
+    </div>
+
+    <!-- COMPLEXITY TARGETS -->
+    <div class="section" id="sec-complexity">
+      <h2>Complexity targets</h2>
+      <p class="tagline">Given n, what's the maximum complexity your solution can have and still pass?</p>
+
+      <table>
+        <tr><th>n</th><th>Max complexity</th><th>Typical approach</th></tr>
+        <tr><td>n ≤ 10</td><td>O(n!), O(2ⁿ)</td><td>Brute force, permutations, full recursion</td></tr>
+        <tr><td>n ≤ 20</td><td>O(2ⁿ × n)</td><td>Bitmask DP, meet in the middle</td></tr>
+        <tr><td>n ≤ 500</td><td>O(n³)</td><td>3D DP, Floyd-Warshall</td></tr>
+        <tr><td>n ≤ 5000</td><td>O(n²)</td><td>2D DP, O(n²) DP</td></tr>
+        <tr><td>n ≤ 10⁵</td><td>O(n log n)</td><td>Sort, binary search, segment tree, heap</td></tr>
+        <tr><td>n ≤ 10⁶</td><td>O(n)</td><td>Sliding window, prefix sum, two pointer, hash map</td></tr>
+        <tr><td>n ≤ 10⁸</td><td>O(n) tight or O(√n)</td><td>Math, sieve, very tight linear</td></tr>
+      </table>
+
+      <div class="callout">When you read the problem constraints, the target complexity is usually implied. n = 10⁵ with 2 second limit = they expect O(n log n). Design your solution to hit that complexity, not just solve it correctly.</div>
+
+      <h3>Partial scoring on Codility</h3>
+      <p>Codility gives partial credit per test group. If you can't get O(n log n), submit O(n²) — it may score 60-70% and that's real points. Write the brute force first, get it correct, then optimize. A correct O(n²) beats a buggy O(n log n) every time.</p>
+
+      <div class="callout good">Strategy: always implement brute force first (even if just mentally verified). Then optimize. Don't start coding the optimal solution if you're not sure it's correct — you'll burn time debugging a subtly wrong algorithm.</div>
+    </div>
+
+    <!-- APPROACH -->
+    <div class="section" id="sec-approach">
+      <h2>Problem-solving process</h2>
+      <p class="tagline">A repeatable procedure for every problem under time pressure.</p>
+
+      <h3>The 5-step process</h3>
+      <ol>
+        <li><strong>Read the full problem.</strong> Don't write a single line of code. Read constraints, examples, edge cases in the problem statement. Re-read the output format.</li>
+        <li><strong>Note the constraints.</strong> n = ? What does that tell you about target complexity? Are values negative? Can they overflow int?</li>
+        <li><strong>Identify the pattern.</strong> Does this smell like: sliding window? binary search on answer? DP? graph traversal? prefix sum? Name it out loud before coding.</li>
+        <li><strong>Code brute force mentally.</strong> Even if you won't submit it — knowing the brute force gives you a correctness baseline and often shows the pattern.</li>
+        <li><strong>Implement and test on examples, then edge cases.</strong> Run examples first. Then: empty input, single element, all-same, max size.</li>
+      </ol>
+
+      <h3>Time allocation for a 2-problem, 2-hour OA</h3>
+      <table>
+        <tr><th>Time</th><th>Activity</th></tr>
+        <tr><td>0:00 – 0:05</td><td>Read both problems. Decide which is easier. Start easier.</td></tr>
+        <tr><td>0:05 – 0:35</td><td>Solve problem 1: think 10 min, code 15 min, test 10 min.</td></tr>
+        <tr><td>0:35 – 1:30</td><td>Solve problem 2: think 15 min, code 30 min, test 10 min.</td></tr>
+        <tr><td>1:30 – 1:50</td><td>Return to problem 1 if not 100%. Optimize or fix edge cases.</td></tr>
+        <tr><td>1:50 – 2:00</td><td>Final read-through. Check every edge case mentally.</td></tr>
+      </table>
+
+      <h3>When you're stuck</h3>
+      <ol>
+        <li>Write out a small example by hand. Simulate your algorithm manually.</li>
+        <li>Ask: what if n=1? What if n=2? Can I see the pattern from small cases?</li>
+        <li>Ask: what would brute force look like? Can I memoize it?</li>
+        <li>Ask: is the answer monotone in some parameter? Binary search?</li>
+        <li>If totally stuck: implement brute force, submit for partial credit, come back.</li>
+      </ol>
+
+      <div class="callout red">Do not spend 90 minutes on problem 2 and leave problem 1 at 80%. A fully correct problem 1 + partial problem 2 scores better than two half-finished solutions.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('sec-' + item.dataset.sec).classList.add('active');
+      document.getElementById('content').scrollTop = 0;
+    });
+  });
+</script>
+</body>
+</html>
