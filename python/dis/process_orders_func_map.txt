@@ -1,0 +1,56 @@
+--- dis ---
+              0 MAKE_CELL                4 (VOL_THRESHOLD)
+
+ 33           2 RESUME                   0
+
+ 34           4 LOAD_CONST               1 (150)
+              6 STORE_DEREF              4 (VOL_THRESHOLD)
+
+ 36           8 LOAD_CONST               2 (<code object is_buy at 0x7a557ba6e9a0, file "/mnt/linuxdata/things/bigd/python/dis/functional.py", line 36>)
+             10 MAKE_FUNCTION            0
+             12 STORE_FAST               1 (is_buy)
+
+ 37          14 LOAD_CLOSURE             4 (VOL_THRESHOLD)
+             16 BUILD_TUPLE              1
+             18 LOAD_CONST               3 (<code object is_big_enough at 0x7a557ba82d30, file "/mnt/linuxdata/things/bigd/python/dis/functional.py", line 37>)
+             20 MAKE_FUNCTION            8 (closure)
+             22 STORE_FAST               2 (is_big_enough)
+
+ 39          24 LOAD_GLOBAL              1 (NULL + sum)
+             34 LOAD_GLOBAL              3 (NULL + map)
+             44 LOAD_GLOBAL              4 (Order)
+             54 LOAD_ATTR                6 (get_vol)
+             74 LOAD_GLOBAL              9 (NULL + filter)
+             84 LOAD_FAST                2 (is_big_enough)
+             86 LOAD_GLOBAL              9 (NULL + filter)
+             96 LOAD_FAST                1 (is_buy)
+             98 LOAD_FAST                0 (orderList)
+            100 CALL                     2
+            108 CALL                     2
+            116 CALL                     2
+            124 CALL                     1
+            132 STORE_FAST               3 (total)
+
+ 46         134 LOAD_FAST                3 (total)
+            136 RETURN_VALUE
+
+Disassembly of <code object is_buy at 0x7a557ba6e9a0, file "/mnt/linuxdata/things/bigd/python/dis/functional.py", line 36>:
+ 36           0 RESUME                   0
+              2 LOAD_FAST                0 (o)
+              4 LOAD_ATTR                1 (NULL|self + get_type)
+             24 CALL                     0
+             32 LOAD_GLOBAL              2 (OrderType)
+             42 LOAD_ATTR                4 (BUY)
+             62 COMPARE_OP              40 (==)
+             66 RETURN_VALUE
+
+Disassembly of <code object is_big_enough at 0x7a557ba82d30, file "/mnt/linuxdata/things/bigd/python/dis/functional.py", line 37>:
+              0 COPY_FREE_VARS           1
+
+ 37           2 RESUME                   0
+              4 LOAD_FAST                0 (o)
+              6 LOAD_ATTR                1 (NULL|self + get_vol)
+             26 CALL                     0
+             34 LOAD_DEREF               1 (VOL_THRESHOLD)
+             36 COMPARE_OP              92 (>=)
+             40 RETURN_VALUE
