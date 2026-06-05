@@ -1,4 +1,4 @@
-solid_principles.md# SOLID Principles in Modern C++
+# SOLID Principles in Modern C++
 
 A self-contained teaching file using an HTTP-like request pipeline as the domain. Read `solid_principles.cc` top to bottom — the code is the lesson.
 
