@@ -42,13 +42,14 @@ public:
     RingBuffer& operator=(RingBuffer&&) = delete;
 
     bool try_push(const T& item) {
-        auto write = producer.write.load(std::memory_order_relaxed);
+        auto write = producer.write.load(std::memory_order_relaxed); // self access so relaxed
         if (write - producer.cache_read == N) {
-            producer.cache_read = consumer.read.load(std::memory_order_acquire);
+            producer.cache_read = consumer.read.load(std::memory_order_acquire); // update with acquire to synchronize
+            // cache_read <= live_read so this is a good way to check
             if (write - producer.cache_read == N) return false;
         }
         buffer_[write & MASK] = item;
-        producer.write.store(write + 1, std::memory_order_release);
+        producer.write.store(write + 1, std::memory_order_release); // need release guarantee here
         return true;
     }
 
@@ -64,6 +65,8 @@ public:
     }
 
 private:
+    //  ! default initializing here
+    // this is good for small types where def ctor is cheap, and reconstructing/deleting is expensive
     std::array<value_t, N> buffer_{};
     static constexpr index_t MASK = N-1;
 
