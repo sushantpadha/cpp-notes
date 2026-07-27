@@ -160,6 +160,8 @@ void good_add(T a, typename identity<T>::type b) {
     // b is in a non-deduced context now; T from 'a' doesn't conflict
 }
 
+// ! modern way: use std::type_identity_t<T>
+
 void demo_consistency() {
     std::cout << "=== CONSISTENCY: When Deduction Fails ===\n";
     
