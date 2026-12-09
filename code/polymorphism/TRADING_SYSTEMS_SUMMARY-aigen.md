@@ -56,7 +56,7 @@
 
 ---
 
-### 3. **POLYMORPHISM_CRTP_GUIDE.md** (Complete guide)
+### 3. **POLYMORPHISM_CRTP_GUIDE-aigen.md** (Complete guide)
 
 **What it covers:**
 - Polymorphism definition and two types
@@ -437,12 +437,12 @@ auto latency = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start)
 ## Summary
 
 **Start here if learning:**
-1. Read POLYMORPHISM_CRTP_GUIDE.md (theory)
+1. Read POLYMORPHISM_CRTP_GUIDE-aigen.md (theory)
 2. Run polymorphism_crtp_trading.cpp (see it work)
 3. Read advanced_trading_crtp.cpp (real-world design)
 
 **Use for reference:**
-- POLYMORPHISM_CRTP_GUIDE.md → Theory and concepts
+- POLYMORPHISM_CRTP_GUIDE-aigen.md → Theory and concepts
 - polymorphism_crtp_trading.cpp → Basic examples
 - advanced_trading_crtp.cpp → Real trading system design
 

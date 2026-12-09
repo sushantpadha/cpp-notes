@@ -15,7 +15,7 @@
 
 ## Files & Descriptions
 
-### 📄 **TRADING_SYSTEMS_SUMMARY.md** (449 lines)
+### 📄 **TRADING_SYSTEMS_SUMMARY-aigen.md** (449 lines)
 **START HERE** - Quick reference answers to all your questions
 
 Contains:
@@ -33,7 +33,7 @@ Contains:
 
 ---
 
-### 📘 **POLYMORPHISM_CRTP_GUIDE.md** (559 lines)
+### 📘 **POLYMORPHISM_CRTP_GUIDE-aigen.md** (559 lines)
 **THEORY & CONCEPTS** - Complete explanation
 
 Contains:
@@ -171,30 +171,30 @@ Demonstrates:
 ### Learning Objectives & Files
 
 **Want to understand polymorphism?**
-→ Read: POLYMORPHISM_CRTP_GUIDE.md (Part 1-2)
+→ Read: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 1-2)
 → Run: polymorphism_crtp_trading.cpp (PART 1)
 
 **Want to understand CRTP?**
-→ Read: POLYMORPHISM_CRTP_GUIDE.md (Part 3)
+→ Read: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 3)
 → Run: polymorphism_crtp_trading.cpp (PART 3-4)
 
 **Want to understand HFT performance costs?**
-→ Read: POLYMORPHISM_CRTP_GUIDE.md (Part 2)
+→ Read: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 2)
 → Run: polymorphism_crtp_trading.cpp (PART 2)
-→ Read: TRADING_SYSTEMS_SUMMARY.md (Performance Numbers)
+→ Read: TRADING_SYSTEMS_SUMMARY-aigen.md (Performance Numbers)
 
 **Want to design trading packets?**
-→ Read: POLYMORPHISM_CRTP_GUIDE.md (Part 5-6)
+→ Read: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 5-6)
 → Run: polymorphism_crtp_trading.cpp (PART 5-7)
 → Study: advanced_trading_crtp.cpp (PART 1)
 
 **Want a real trading system example?**
 → Study: advanced_trading_crtp.cpp (all parts)
-→ Reference: POLYMORPHISM_CRTP_GUIDE.md (Part 8)
+→ Reference: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 8)
 
 **Need to make design decisions?**
-→ Check: TRADING_SYSTEMS_SUMMARY.md (Architecture Overview, When to Use)
-→ Reference: POLYMORPHISM_CRTP_GUIDE.md (Part 10)
+→ Check: TRADING_SYSTEMS_SUMMARY-aigen.md (Architecture Overview, When to Use)
+→ Reference: POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 10)
 
 ---
 
@@ -206,7 +206,7 @@ Demonstrates:
 - Static (compile-time): templates, CRTP, overloading → zero cost
 - Dynamic (runtime): virtual functions → 5-10 cycles per call
 
-**Where:** TRADING_SYSTEMS_SUMMARY.md (Q1) or POLYMORPHISM_CRTP_GUIDE.md (Part 1)
+**Where:** TRADING_SYSTEMS_SUMMARY-aigen.md (Q1) or POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 1)
 
 ---
 
@@ -218,7 +218,7 @@ Demonstrates:
 - Inlining: NEVER
 - HFT: UNACCEPTABLE
 
-**Where:** TRADING_SYSTEMS_SUMMARY.md (Q2) or POLYMORPHISM_CRTP_GUIDE.md (Part 2)
+**Where:** TRADING_SYSTEMS_SUMMARY-aigen.md (Q2) or POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 2)
 
 ---
 
@@ -230,7 +230,7 @@ Demonstrates:
 - Dynamic example: vector<unique_ptr<Handler>> (virtual dispatch)
 - Static example: CRTP handlers (direct calls)
 
-**Where:** TRADING_SYSTEMS_SUMMARY.md (Q3), POLYMORPHISM_CRTP_GUIDE.md (Part 3), or polymorphism_crtp_trading.cpp (PART 3)
+**Where:** TRADING_SYSTEMS_SUMMARY-aigen.md (Q3), POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 3), or polymorphism_crtp_trading.cpp (PART 3)
 
 ---
 
@@ -240,7 +240,7 @@ Demonstrates:
 - Pros: Zero overhead, inlined, no memory, no branch penalty
 - Cons: Can't mix types in containers, type known at compile time
 
-**Where:** TRADING_SYSTEMS_SUMMARY.md (Q4), POLYMORPHISM_CRTP_GUIDE.md (Part 4), or polymorphism_crtp_trading.cpp (PART 4)
+**Where:** TRADING_SYSTEMS_SUMMARY-aigen.md (Q4), POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 4), or polymorphism_crtp_trading.cpp (PART 4)
 
 ---
 
@@ -251,7 +251,7 @@ Demonstrates:
 - Has sequence_number? → Custom trait (HasSequenceNumber)
 - Other traits? → is_standard_layout, has_timestamp, has_symbol_id, has_price_data
 
-**Where:** TRADING_SYSTEMS_SUMMARY.md (Q5), POLYMORPHISM_CRTP_GUIDE.md (Part 5-7), or advanced_trading_crtp.cpp (PART 1-2)
+**Where:** TRADING_SYSTEMS_SUMMARY-aigen.md (Q5), POLYMORPHISM_CRTP_GUIDE-aigen.md (Part 5-7), or advanced_trading_crtp.cpp (PART 1-2)
 
 ---
 
@@ -286,24 +286,24 @@ g++ -std=c++20 -Wall -Wextra -O2 advanced_trading_crtp.cpp && ./a.out
 ## Reading Suggestions
 
 ### For Beginners
-1. Start: TRADING_SYSTEMS_SUMMARY.md
-2. Theory: POLYMORPHISM_CRTP_GUIDE.md (Parts 1-3)
+1. Start: TRADING_SYSTEMS_SUMMARY-aigen.md
+2. Theory: POLYMORPHISM_CRTP_GUIDE-aigen.md (Parts 1-3)
 3. Practice: Run polymorphism_crtp_trading.cpp
 4. Advanced: advanced_trading_crtp.cpp
 
 **Time commitment:** 1-2 hours
 
 ### For Experienced Developers
-1. Skim: TRADING_SYSTEMS_SUMMARY.md
-2. Reference: POLYMORPHISM_CRTP_GUIDE.md (Parts 2, 4-10)
+1. Skim: TRADING_SYSTEMS_SUMMARY-aigen.md
+2. Reference: POLYMORPHISM_CRTP_GUIDE-aigen.md (Parts 2, 4-10)
 3. Study: advanced_trading_crtp.cpp
 4. Apply: Design your own packets/handlers
 
 **Time commitment:** 30 minutes-1 hour
 
 ### For HFT Traders/Engineers
-1. Focus: TRADING_SYSTEMS_SUMMARY.md (Performance Numbers, Packet Design Checklist)
-2. Deep dive: POLYMORPHISM_CRTP_GUIDE.md (Parts 5-8)
+1. Focus: TRADING_SYSTEMS_SUMMARY-aigen.md (Performance Numbers, Packet Design Checklist)
+2. Deep dive: POLYMORPHISM_CRTP_GUIDE-aigen.md (Parts 5-8)
 3. Template: Use advanced_trading_crtp.cpp as starting point
 4. Customize: Add your exchange feeds
 
@@ -338,8 +338,8 @@ g++ -std=c++20 -Wall -Wextra -O2 advanced_trading_crtp.cpp && ./a.out
 ```
 polymorphism_crtp_trading.cpp      594 lines  22 KB
 advanced_trading_crtp.cpp          583 lines  22 KB
-POLYMORPHISM_CRTP_GUIDE.md         559 lines
-TRADING_SYSTEMS_SUMMARY.md         449 lines
+POLYMORPHISM_CRTP_GUIDE-aigen.md         559 lines
+TRADING_SYSTEMS_SUMMARY-aigen.md         449 lines
 ─────────────────────────────────────────────────
 Total                            2,185 lines  44 KB
 ```
@@ -392,7 +392,7 @@ Standard layout → safe binary protocols
 
 ## Next Steps
 
-1. **Understand:** Read POLYMORPHISM_CRTP_GUIDE.md
+1. **Understand:** Read POLYMORPHISM_CRTP_GUIDE-aigen.md
 2. **See:** Run both .cpp files
 3. **Apply:** Design your packets with static_assert
 4. **Optimize:** Replace virtual handlers with CRTP

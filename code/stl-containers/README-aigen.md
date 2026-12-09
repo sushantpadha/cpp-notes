@@ -62,7 +62,7 @@ This suite contains comprehensive, code-heavy references for advanced C++ Standa
 
 ---
 
-### 4. **ADAPTORS_EXPLAINED.md** (174 lines)
+### 4. **ADAPTORS_EXPLAINED-aigen.md** (174 lines)
 **Topic**: Clarification of Two Types of Adaptors
 
 **What it covers**:
@@ -170,7 +170,7 @@ g++ -std=c++23 flat_adaptors.cpp
    - Learn why cache locality matters
    - See real-world tradeoffs
 
-4. **Finally ADAPTORS_EXPLAINED.md**
+4. **Finally ADAPTORS_EXPLAINED-aigen.md**
    - Clear up confusion between two "adaptor" types
    - Decision tree for choosing containers
    - Real-world usage guidelines

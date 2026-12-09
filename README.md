@@ -51,8 +51,8 @@ python/             Deep dive into python
 
     dis/            Understanding python bytecode disassembled (very advanced timepass)
 
-cpp_interview_reference.html - generic AI-gen (GG)
-oa_patterns_guide.html       - GG
+cpp_interview_reference-aigen.html - generic AI-gen (GG)
+oa_patterns_guide-aigen.html       - GG
 itanium-cxx-abi.pdf          - cool fun stuff but too adv to read in the beniging; mostly meant for reference
 sysv-abi-doc.pdf             - " "
 ```
