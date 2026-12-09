@@ -65,6 +65,7 @@ Extra: [SO: diff bw pointer var and reference var](https://stackoverflow.com/que
 4. when a function has lvalue and rvalue ref overloads, rvalue ref overload binds to rvalues
 ### dangling references
 accessing a rvalue or constant lvalue reference outside its scope (after destructor call) can be used in limited ways
+> (btw: wrong-ish. lifetime extension only works when the temporary binds *directly* to a local ref. does NOT pass through fn calls: returning a ref to a local, or `const int& r = id(42);` where `id` returns its ref param = dangling = UB)
 
 ```cpp
 void f(int& x)
