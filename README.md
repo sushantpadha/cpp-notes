@@ -20,10 +20,10 @@ books/              Reference books
                     - Concurrency in action is a banger but idt it matters too much for UG SWE interns
 
 notes/              Written notes (index: notes/README.md)
-  language/         value categories, references, move semantics, RVO, type deduction, vtables, C++23
+  language/         value categories, references, move semantics, RVO, type deduction, vtables, C++20/23
   memory/           malloc and page faults, operator new, smart pointers
   concurrency/      memory orders and locks, atomics and false sharing
-  c/                C declaration syntax, pointers, IEEE 754
+  c/                pointers, IEEE 754
 
 assets/             Images used by notes/
 

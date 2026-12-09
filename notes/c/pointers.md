@@ -79,8 +79,6 @@ p();                   // call through the pointer
 const int ci = 10, *pc = &ci, *const cpc = pc, **ppc = &pc;
 ```
 
-The reading rules are in [declaration syntax](declaration-syntax.md).
-
 ## Null pointers
 
 - C++: use `nullptr` (type `std::nullptr_t`). It converts to any pointer type but not to integers, so `f(nullptr)` picks the pointer overload where `f(NULL)` or `f(0)` may pick `f(int)`.

@@ -17,7 +17,6 @@ Tags in titles: **[summ]** summary, **[deep]** deep dive into internals, **[cppc
 - [copy elision and RVO](language/copy-elision-and-rvo.md): guaranteed elision, NRVO vs implicit move, sret
 - [type deduction](language/type-deduction.md): template and `auto` rules, the `decltype(auto)` trap
 - [inheritance and vtables](language/inheritance-and-vtables.md): Itanium layout, thunks, casts, destructor variants
-- [operator precedence](language/operator-precedence.md)
 - [C++20 and C++23](language/cpp20-and-cpp23.md): what I use and what changed
 
 ## Memory
@@ -33,7 +32,6 @@ Tags in titles: **[summ]** summary, **[deep]** deep dive into internals, **[cppc
 
 ## C
 
-- [declaration syntax](c/declaration-syntax.md): right-left and spiral rules
 - [pointers](c/pointers.md)
 - [IEEE 754](c/ieee-754.md)
 
