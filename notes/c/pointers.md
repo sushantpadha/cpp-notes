@@ -1,90 +1,71 @@
-# Pointers
-
-Reference: [cppreference: pointer declaration](https://en.cppreference.com/w/cpp/language/pointer). The examples use C++ casts where C would use a plain cast.
-
-```cpp
-int x = 10, *p = &x;  // p points to x
-int** pp = &p;        // pp points to p
+# C-pointers
+Reference: https://en.cppreference.com/w/cpp/language/pointer
+```c
+int x = 10, * p = &x;  // p points to x
+int** pp = &p;  // pp points to p
 ```
 
 ## Syntax
-
-```cpp
+```c
 T* [attr] [cv] declarator
 ```
+`cv = const|volatile` qualifies the pointer itself not the object being pointed to
+qualification of the type of object being pointed to is done before `T`
 
-The `cv` (`const`/`volatile`) after `*` qualifies the pointer itself. Qualifiers for the pointed-to object go before or next to `T`.
-
-## Pointers to objects
-
-Work for any object, including members.
-
+### Pointers to objects
+as usual. even works for object members.
 ```cpp
-struct C { int x; } c;
-int* px  = &c.x;   // pointer to c.x
-int* pxe = px + 1; // one past the end of c.x: valid to form and compare, not to dereference
+int* px = &c.x;   // value of px is "pointer to c.x"
+int* pxe= px + 1; // value of pxe is "pointer past the end of c.x"
 ```
-
-## Pointers to arrays
-
+### Array pointers
 ```cpp
 int a[2];
-int (*ap)[2] = &a;   // pointer to an array of 2 ints
+int (*ap)[2] = &a;     // pointer to array of 2 ints
 
-// array-to-pointer conversion
-int* p1 = a;         // pointer to a[0]
-
+// implicity array-to-pointer conversion
+int a[2];
+int* p1 = a; // pointer to the first element a[0] (an int) of the array a
+ 
 int b[6][3][8];
-int (*p2)[3][8] = b; // pointer to b[0], which is an array of 3 arrays of 8 ints
+int (*p2)[3][8] = b; // pointer to the first element b[0] of the array b,
+                     // which is an array of 3 arrays of 8 ints
 ```
-
-## Void pointers
-
+### Void pointers
 ```cpp
 int n = 1;
 int* p1 = &n;
-void* pv = p1;                    // any object pointer converts to void* implicitly
-int* p2 = static_cast<int*>(pv);  // C++ needs a cast back; C converts implicitly
+void* pv = p1;
+int* p2 = static_cast<int*>(pv);  // requires static_cast or explicit cast
 ```
-
-## Function pointers
-
+### Function pointers
 ```cpp
 void f(int);
 void (*p1)(int) = &f;
-void (*p2)(int) = f;   // same: function-to-pointer conversion
+void (*p2)(int) = f; // same as &f due to function-to-ptr implicit cast
 
-void (*a[10])(int);    // array of pointers to functions (no arrays of functions or of references)
+void (*a[10])(int); // arr of ptrs to fns (cant do arr of fns or refs)
 
-using F = void(int);   // alias for the function type
-F* b[10];              // same as a
+// using named type alias
+using F = void(int);
+F* a[10]; // OK: array of pointers to functions
 
-int g();
-int (*p)() = g;
-int (&r)() = *p;       // *p is an lvalue naming g; bind a reference to it
-r();                   // call through the reference
-(*p)();                // call through the function lvalue
-p();                   // call through the pointer
+// dereferencing
+int f();
+int (*p)() = f;  // pointer p is pointing to f
+int (&r)() = *p; // the lvalue that identifies f is bound to a reference
+r();             // function f invoked through lvalue reference
+(*p)();          // function f invoked through the function lvalue
+p();             // function f invoked directly through the pointer
 ```
-
-## Constness
-
-- `cv` **before** `*` is part of the declaration specifiers and applies to the pointed-to object.
-- `cv` **after** `*` is part of the declarator and applies to the pointer being declared.
-
+### Constness
+- If cv appears before `*` in the pointer declaration, it is part of the declaration specifier sequence and applies to the pointed-to object.
+- If cv appears after `*` in the pointer declaration, it is part of the [declarator](https://en.cppreference.com/w/cpp/language/declarations#Declarators "cpp/language/declarations") and applies to the pointer that's being declared.
 ```cpp
-// pc:  non-const pointer to const int
-// cpc: const pointer to const int
-// ppc: non-const pointer to non-const pointer to const int
+// pc is a non-const pointer to const int
+// cpc is a const pointer to const int
+// ppc is a non-const pointer to non-const pointer to const int
 const int ci = 10, *pc = &ci, *const cpc = pc, **ppc = &pc;
 ```
-
-## Null pointers
-
-- C++: use `nullptr` (type `std::nullptr_t`). It converts to any pointer type but not to integers, so `f(nullptr)` picks the pointer overload where `f(NULL)` or `f(0)` may pick `f(int)`.
-- C: `NULL` is `0` or `(void*)0`; C23 adds `nullptr` too.
-- Dereferencing a null pointer is undefined behaviour.
-
-## Invalid pointers
-
-A pointer becomes invalid (dangling) when the object it points to ends its lifetime: a freed heap block, a local after its function returns, an element after a `vector` reallocates. Dereferencing it, and in C++ even reading its value in some cases, is undefined behaviour. Only one-past-the-end pointers are valid without pointing at an object, and they can only be compared or used in arithmetic.
+### Null pointers
+### Invalid pointers

@@ -1,80 +1,273 @@
-# [summ] Copy elision and RVO
+# [summ] rvo and its ≠ elision
 
-Reference: [cppreference: copy elision](https://en.cppreference.com/w/cpp/language/copy_elision)
-
-Two different kinds of return look alike but follow different rules:
+- **rvo ≠ elision, it happens before deciding to elide**
+- `"return by value" != copy/move`
 
 ```cpp
 return Big();   // prvalue
 return b;       // named local
 ```
 
-## `return Big()`: prvalue, guaranteed elision
+Different rules.
 
-Since C++17 a prvalue is not a temporary. It initializes the destination directly: no temporary, no move, no copy. This works even when the copy and move constructors are deleted. "URVO" (unnamed RVO) is the old name; since C++17 it is language semantics, not an optimization.
+---
 
-## `return b`: named local
+- `"return Big()"`
 
-`b` is still an lvalue. When the return operand is a (possibly parenthesized) id-expression naming a local automatic object, the compiler tries, in order:
+prvalue.
 
+C++17:
+
+```text
+prvalue -> destination directly
 ```
-NRVO  ->  else implicit move  ->  else copy
+
+Guaranteed.
+
+No temporary. No move. No copy.
+
+Works even if copy/move ctors are deleted.
+
+---
+
+- `"return b"`
+
+named local. `b` remains **lvalue**. Not xvalue.
+
+```text
+try NRVO
+else implicit move
+else copy
 ```
 
-- **NRVO** (optional): build `b` directly in the result object, so `b` *is* the result object. One construction, one destruction.
-- **Implicit move**: a fallback when NRVO is not taken. `b` is treated as an rvalue, so the move ctor runs. `b` and the result are separate objects.
+NRVO optional.
 
-These are separate rules. NRVO is elision; implicit move is overload resolution.
+Implicit move triggered by **(possibly parenthesized) id-expression** naming local automatic object.
 
-| Return statement | Category | NRVO? | Implicit move? |
-| --- | --- | --- | --- |
-| `return b;`, `return (b);` | lvalue | maybe | yes |
-| `return std::move(b);` | xvalue | no | (explicit move) |
-| `return cond ? a : b;` | lvalue | no | no: not an id-expression, so it copies |
-| `return Big();` | prvalue | n/a, guaranteed elision | n/a |
+```cpp
+return b;
+return (b);
+```
 
-`return std::move(b);` turns off NRVO and forces a move. Usually a pessimization.
+qualify.
 
-## Who decides what
+```cpp
+return std::move(b);
+return cond ? a : b;
+```
 
-- The **callee's return statement** decides NRVO.
-- The **caller** only decides the destination:
+do not.
+
+---
+
+- `"NRVO != implicit move"`
+
+NRVO: reuse local as result object
+
+```text
+b == result object
+```
+
+implicit move: fallback if NRVO not taken
+
+```text
+b -> move -> result object
+```
+
+Separate rules.
+
+Without NRVO:
+
+```text
+construct t
+move t -> result object
+result object materializes directly into destination
+```
+
+With NRVO:
+
+```text
+construct t directly as result object
+result object materializes directly into destination
+```
+
+---
+
+- `"return std::move(b)"`
+
+```text
+xvalue yes
+NRVO no
+move yes
+```
+
+NRVO disabled. Move forced. Usually pessimization.
+
+- `"return cond ? a : b"`
+
+```text
+lvalue (if both lvalues)
+NRVO no
+implicit move no
+```
+
+Because not an id-expression.
+
+---
+
+- `"URVO"` = old name for prvalue return elision.
+
+```cpp
+return T();
+```
+
+Post-C++17 not optimization; semantics. Mandatory.
+
+---
+
+- `"function return type determines value category of f()"`
+
+```cpp
+T f();    // f() prvalue
+T& f();   // f() lvalue
+T&& f();  // f() xvalue
+```
+
+Inside:
+
+```cpp
+return b;
+```
+
+`b` still lvalue.
+
+Outside:
+
+```cpp
+f()
+```
+
+depends only on return type.
+
+---
+
+- `"NRVO decided in callee"`
+
+Caller only determines destination:
 
 ```cpp
 auto x = f();   // x
-g(f());         // g's parameter
-return f();     // the caller's own result slot
+g(f());         // g param
+return f();     // caller return slot
 ```
 
-- The **return type** decides the category of the call expression, not the return statement:
+NRVO eligibility unchanged.
+
+---
+
+- `"Storage != object"`
+
+Caller may allocate storage first.
+
+Object exists only after construction completes.
+
+If ctor throws:
+
+- storage may exist
+- object may not
+
+---
+
+- Large returns lower as hidden **sret**:
 
 ```cpp
-T f();    // f() is a prvalue
-T& f();   // f() is an lvalue
-T&& f();  // f() is an xvalue
+void f(Big* out);
 ```
 
-Inside `f`, `return t;` still names an lvalue `t`; outside, `f()` is a prvalue if the return type is `T`.
+SysV:
 
-## Without vs with NRVO
-
-```
-without NRVO                         with NRVO
-construct t                          construct t directly as the result object
-move t -> result object              result object materializes in the destination
-destroy t
-result object materializes in the destination
+```text
+rdi = out
+rax = out
 ```
 
-Destructor count: with elision, 1 construct + 1 destroy. Without, construct local, move or copy, destroy local, destroy result.
+ABI detail only.
 
-## Storage is not the object
+---
 
-The caller may allocate storage first. The object only exists once its constructor finishes. If the constructor throws, the storage exists but the object never did.
+- Constructors are normal functions:
 
-## ABI view (SysV x86-64)
+```cpp
+Big::Big(this)
+Big::Big(this, Big&&)
+```
 
-- Large return values are lowered to a hidden **sret** pointer: `T f()` becomes roughly `void f(T* out)` with `rdi = out`, and `rax = out` on return.
-- Constructors are ordinary functions taking `this`: `Big::Big(Big* this)`, `Big::Big(Big* this, Big&& src)` with `rdi = this`, `rsi = src`.
+SysV:
 
-See also [move semantics](move-semantics.md), [type deduction](type-deduction.md) for the `decltype(auto)` return trap.
+```text
+rdi = this
+rsi = source
+```
+
+---
+
+- Destructor count:
+
+With elision:
+
+```text
+1 construct
+1 destroy
+```
+
+Without:
+
+```text
+construct local
+move/copy
+destroy local
+destroy result
+```
+
+---
+
+- **decltype(auto) shenanigans**
+    - `decltype(auto)` = `decltype(return-expression)` exactly.
+    - `"decltype(x) != decltype((x))"`
+
+```cpp
+decltype(x)   -> T
+decltype((x)) -> T&
+```
+
+if `x` is lvalue.
+
+```cpp
+decltype(auto) f() {
+    int x;
+    return x;
+}
+```
+
+→ `int f()`
+
+safe.
+
+```cpp
+decltype(auto) g() {
+    int y;
+    return (y);
+}
+```
+
+→ `int& g()`
+
+dangling.
+
+UB.
+
+`"unparenthesized id-expression => declared type"`
+
+Everything else preserves value category.
+
+That one rule explains the whole trap.

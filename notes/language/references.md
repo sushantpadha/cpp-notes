@@ -1,91 +1,131 @@
-# References
-
-- [cppreference: reference declaration](https://en.cppreference.com/w/cpp/language/reference)
-- [SO: pointer vs reference](https://stackoverflow.com/questions/57483/what-are-the-differences-between-a-pointer-variable-and-a-reference-variable), [GFG](https://www.geeksforgeeks.org/references-in-cpp/)
-
-Related: [pointers](../c/pointers.md), [value categories](value-categories.md).
+# C++-references
+C++ [C-pointers](../c/pointers.md) memory programming RAII
 
 ```cpp
 int x;
-int& r = x;               // lvalue reference to x
-int&& rr = std::move(x);  // rvalue reference; `int&& rr = x;` does not compile
+int& r = x;  // defines r as lvalue reference to x
+int&& rr = std::move(x);  // rvalue reference; `int&& rr = x` does NOT compile (x is lvalue)
 ```
 
-## Rules
+Source: [en.cppreference.com | reference](https://en.cppreference.com/w/cpp/language/reference)
+Extra: [SO: diff bw pointer var and reference var](https://stackoverflow.com/questions/57483/what-are-the-differences-between-a-pointer-variable-and-a-reference-variable) [GFG](https://www.geeksforgeeks.org/references-in-cpp/)
 
-1. A reference is an alias for an existing object.
-2. It must be initialized when declared. `&` belongs to the declarator, not the type:
-   - `int& a = x, b = y;` makes `b` a plain `int`
-   - `int &a = x, &b = y;` declares two references
-3. It cannot be rebound. `r = y` assigns to `x`.
-4. A reference is not an object. `sizeof r` and `&r` give the size and address of the referred object. (The compiler may still store a pointer, for example for a reference member.)
-5. No arrays of references, no pointers to references, no references to references.
-6. Reference collapsing in templates and aliases: [cppreference](https://en.cppreference.com/w/cpp/language/reference#Reference_collapsing). `& &`, `& &&`, `&& &` give `&`; `&& &&` gives `&&`.
-7. No null reference and no `void&`.
+1. Acts as a reference to a variable
+2. Must be initialized with declaration
+   `int& a = x, b = y`  (`b` has type `int`)
+   `int & a = x, & b = y` ✅
+   `int x=10, & a = x` ✅
+   > `&` is assoc with the identifier not the type
+3. Cannot be rebound
+4. Ptr has its own memory, `sizeof` and can be further used to create double, triple pointers
+   These operations on a reference return the value being referenced itself
+   > The reference is not an object hence has no memory (except in some rare cases)
+5. Can't make arrays of refs or ptrs to refs
+6. References to references [collapse](https://en.cppreference.com/w/cpp/language/reference#Reference_collapsing)
+7. References cannot be set to `nullptr` and `void& ref` cannot be done
 
-## Binding
+## Value Categories
+[en.cppreference.com | value_category](https://en.cppreference.com/w/cpp/language/value_category)
+### glvalue
+- generalized lvalue
+- an object in memory (*addressable*) can be lvalue or xvalue
+### lvalue
+- an [lvalue expression](https://en.cppreference.com/w/cpp/language/value_category#lvalue) is *addressable*
+- can be used on both sides of an assignment operation
+- only lvalue can be used to create modifiable lvalue references
+- lvalue or rvalue can be used to create constant lvalue references
+> ++a | --a | [compound] assignments
+> function call/operator expr with return type lvalue ref
+> any var, func, data member identifier? | indirection expression
+> string literal
 
-| Reference | Binds to | Modify? |
-| --- | --- | --- |
-| `T&` | lvalues | yes |
-| `const T&` | lvalues and rvalues | no |
-| `T&&` | rvalues (prvalues and xvalues) | yes |
-
-- A function returning `T&` makes the call an lvalue, so it can sit on the left of `=`.
-- `const T&` and `T&&` bound **directly** to a temporary extend its lifetime to the reference's scope. `T&&` also allows modifying it.
-- With both `const T&` and `T&&` overloads, rvalues pick `T&&`.
+### xvalue
+- expiring value
+- its an object about to expire so its value can be safely moved via `std::move(x)` or `int&& b`
+### rvalue
+- an rvalue expression is *non-addressable*
+- can be prvalue or xvalue
+> a-- | a++ | arithmetic,logic,relational expressions
+> address-of expression
+> any non string literal
+### prvalue
+- a pure tmp value that is *non-addressable*
+- eg: literals, tmp vals, 
+## lvalue reference
+1. binds to lvalue & allows modification
+2. can act as alias to an object
+3. can be used as ==return type. then function call becomes lvalue expression==
+## const lvalue reference
+1. binds to lvalues and rvalues & doesnt allow modification
+2. const lvalue references can be used to ==extend lifetimes== (without modification)
+## rvalue reference
+1. binds to prvalues and xvalues & allows modification
+2. ==allows pass-by-reference semantics==: *moving* values instead of *copying* increasing speed
+3. can ==extend lifetimes of temporary objects and allow modification==
+4. when a function has lvalue and rvalue ref overloads, rvalue ref overload binds to rvalues
+### dangling references
+accessing a rvalue or constant lvalue reference outside its scope (after destructor call) can be used in limited ways
 
 ```cpp
-void f(int& x);
-void f(const int& x);
-void f(int&& x);
+void f(int& x)
+void f(const int& x)
+void f(int&& x)
 
 int main() {
-    int i = 1;
-    const int ci = 2;
-
-    f(i);             // f(int&)
-    f(ci);            // f(const int&)
-    f(3);             // f(int&&); f(const int&) if there were no && overload
-    f(std::move(i));  // f(int&&)
-
-    int&& x = 1;
-    f(x);             // f(int&): a named rvalue reference is an lvalue
-    f(std::move(x));  // f(int&&)
+	int i = 1;
+	const int ci = 2;
+ 
+	f(i);  // calls f(int&)
+	f(ci); // calls f(const int&)
+	f(3);  // calls f(int&&)
+		   // would call f(const int&) if f(int&&) overload wasn't provided
+	f(std::move(i)); // calls f(int&&)
+ 
+	// rvalue reference variables are lvalues when used in expressions
+	int&& x = 1;
+	f(x);            // calls f(int& x)
+	f(std::move(x)); // calls f(int&& x)
 }
 ```
 
-## Dangling references
-
-Lifetime extension only works when a temporary binds directly to a local reference. It does not pass through function calls:
-
+### Usage
 ```cpp
-const int& bad() { int v = 1; return v; }   // v dies on return: dangling
-const int& id(const int& v) { return v; }
-const int& r = id(42);                      // temporary dies at the end of the statement: dangling
-```
+void swap(int& x, int& y) {
+	int tmp = x; x = y; y = tmp;
+}
 
-## Usage
+// can be replaced with [const] int y; FN CALL IS NOT AN ASSIGNABLE EXPR
+int increment(int& x, const int& y) {
+    x += y;
+    return x;
+}
 
-```cpp
-void swap(int& x, int& y) { int tmp = x; x = y; y = tmp; }
+// returning multiple values using reference
+void sin_cos(double rad, double& sinx, double& cosx) {
+    sinx = sin(rad); cosx = cos(rad);
+}
 
-// returns by value: increment(x, y) is not assignable
-int increment(int& x, const int& y) { x += y; return x; }
+// returns a reference; FN CALL IS AN ASSIGNABLE EXPR
+int& maximum(int& x, int& y) {
+	return ((x>y) ? x : y);
+}
 
-// "returns" several values through out-parameters
-void sin_cos(double rad, double& s, double& c) { s = sin(rad); c = cos(rad); }
-
-// returns a reference: maximum(x, y) is assignable
-int& maximum(int& x, int& y) { return x > y ? x : y; }
-
-int main() {
+int main()
+{
     int x = 2, y = 5;
+    printf("x=%d, y=%d\n", x, y);
     swap(x, y);
-    increment(x, y);
-    maximum(x, y) = 100;   // sets whichever is larger
+    printf("x=%d, y=%d\n", x, y);
+    printf("increment(x+y)=%d\n", increment(x,y));
+    printf("x=%d, y=%d\n", x, y);
 
-    double s, c;
-    sin_cos(3.14159 / 2, s, c);
+    printf("maximum(x,y)=%d\n", maximum(x,y));
+    maximum(x,y) = 100;  // int& can be used as lvalue
+    printf("maximum(x,y)=%d\n", maximum(x,y));
+    printf("x=%d, y=%d\n", x, y);
+	
+	double t=3.14159/2, sint, cost;
+	sin_cos(t, sint, cost);  // sets multiple variables
+	printf("t=%f, sint=%f, cost=%f\n", t, sint, cost);
 }
 ```

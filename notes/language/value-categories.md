@@ -1,21 +1,21 @@
-# [summ] Value categories and parameter types
+# [summ] value categories & parameter types
 
-Reference: [cppreference: value categories](https://en.cppreference.com/w/cpp/language/value_category)
-
-## The model
+**Value categories - the deep model:**
 
 Every expression has two independent properties:
 
-- **has identity?** It refers to a particular object (you can tell whether two expressions name the same one). Roughly "has an address", though you cannot write `&std::move(x)`.
-- **movable?** Its resources may be stolen.
+- **has identity?** - does it have a memory address you can take
+- **movable?** - can its resources be stolen
+
+That gives the grid:
 
 |  | has identity | no identity |
 | --- | --- | --- |
 | **not movable** | lvalue | (impossible) |
 | **movable** | xvalue | prvalue |
 
-- lvalue + xvalue = **glvalue** (has identity)
-- xvalue + prvalue = **rvalue** (movable)
+lvalue + xvalue together = **glvalue** (has identity).
+xvalue + prvalue together = **rvalue** (movable).
 
 ```
         expression
@@ -25,104 +25,126 @@ Every expression has two independent properties:
 lvalue  xvalue  xvalue  prvalue
 ```
 
-xvalue ("eXpiring value") sits in both trees: it has a location but you are done with it.
+xvalue is in both trees. That's the insight - it's the intersection. "eXpiring value."
 
-## Which expressions are which
+---
 
-| Category | Examples |
-| --- | --- |
-| lvalue | a variable, function or data member name; `*p`; `++a`, `--a`; `a = b`, `a += b`; a call returning `T&`; a string literal |
-| prvalue | literals other than string literals (`5`, `true`, `nullptr`); `a++`, `a--`; arithmetic, logical and comparison expressions; `&a`; a call returning `T` by value; `T()` |
-| xvalue | `std::move(x)`; a call returning `T&&`; `static_cast<T&&>(x)`; a member of an rvalue object (`std::move(s).name`) |
+**Concrete:**
+
+`int x = 5` - `x` is lvalue (has address, not movable by default)
+`5` - prvalue (no address, temporary, movable)
+`std::move(x)` - xvalue (has address - it's still x - but flagged movable)
+`func()` returning `string` - prvalue
+`func()` returning `string&&` - xvalue
+
+---
+
+**Why xvalue exists:**
+
+You need a way to say "this thing has a location in memory but I'm done with it, steal from it." That's exactly `std::move` - it doesn't move anything, it just recategorizes an lvalue as an xvalue. The move constructor then fires because it sees an rvalue (xvalue is rvalue).
+
+---
+
+**Why rvalue references exist:**
+
+Before C++11: only one way to pass - copy. Expensive for strings, vectors, anything heap-allocated.
+
+The problem: given `void f(string s)`, passing a temporary `f("hello")` copies the temporary into `s` even though the temporary is about to die. Wasteful.
+
+`string&&` lets you overload specifically for "caller is passing something expiring":
 
 ```cpp
-int x = 5;      // x: lvalue. 5: prvalue
-std::move(x);   // xvalue: still x, but flagged movable
-f();            // prvalue if f returns string, xvalue if it returns string&&
+void f(const string& s);  // binds lvalues + rvalues, can't modify
+void f(string&& s);        // binds rvalues only - can steal from s
 ```
 
-## Why xvalue exists
+Compiler picks `string&&` overload when argument is rvalue. Inside, you can `std::move(s)` to steal its buffer.
 
-You need a way to say "this thing has a location, but I am done with it, steal from it". That is `std::move`: it moves nothing, it only casts an lvalue to an xvalue. The move constructor then gets picked because an xvalue is an rvalue.
+---
 
-## Why rvalue references exist
+**Nuances:**
 
-Before C++11 there was only copying. Given `void f(string s)`, calling `f(make_string())` copied a temporary that was about to die.
-
-`string&&` lets you overload for "the caller passes something expiring":
-
-```cpp
-void f(const string& s);  // binds lvalues and rvalues, read-only
-void f(string&& s);       // binds rvalues only, may steal from s
-```
-
-The `&&` overload wins for rvalues. Inside, `std::move(s)` passes the buffer on.
-
-## Nuances
-
-**A named rvalue reference is an lvalue.** `&&` in the signature means "I accept rvalues"; inside the body the parameter has a name, so it is an lvalue. Move it again to pass the rvalue-ness on.
+**Rvalue ref parameter is itself an lvalue inside the function:**
 
 ```cpp
 void f(string&& s) {
-    g(s);             // g sees an lvalue: copies
-    g(std::move(s));  // g sees an rvalue: moves
+    // s is lvalue here - it has a name, has address
+    // to forward its rvalue-ness: std::move(s)
+    g(std::move(s));  // now g sees rvalue
 }
-
-string&& r = std::move(s);  // r is an lvalue
-string t1 = r;              // copies
-string t2 = std::move(r);   // moves
 ```
 
-**Forwarding reference is not an rvalue reference.**
+This trips everyone up. `&&` in the signature means "I accept rvalues." Inside the body, the parameter is an lvalue. You have to `move` it again to pass rvalue-ness along.
+
+**Forwarding reference vs rvalue reference - different things:**
 
 ```cpp
-void f(string&& s);     // rvalue reference: binds rvalues only
-template <typename T>
-void g(T&& s);          // forwarding reference: binds anything
+void f(string&& s);     // rvalue ref - only binds rvalues
+template<typename T>
+void g(T&& s);          // forwarding ref - binds ANYTHING
 ```
 
-`T` deduces as `string&` for lvalues (so `string& &&` collapses to `string&`) and `string` for rvalues. Use `std::forward<T>(s)`, not `std::move(s)`, to keep the caller's category.
+`T&&` in a template is not an rvalue ref. It's a forwarding ref (universal ref in Meyers' terms). T deduces as `string&` for lvalues (ref collapsing gives `string& &&` = `string&`), as `string` for rvalues. Use `std::forward<T>(s)` not `std::move(s)` to preserve the original category.
 
-**Reference collapsing.** Anything combined with `&` gives `&`. Only `&&` + `&&` gives `&&`.
+**Ref collapsing rules** (only rule you need):
+anything + `&` = `&`. Only `&& + &&` = `&&`.
 
-## Examples
+**Named rvalue ref = lvalue:**
 
 ```cpp
-string a = "hello";       // string(const char*)
-string b = a;             // a is an lvalue: copy ctor, deep copy
-string c = std::move(a);  // xvalue: move ctor steals a's buffer; a is valid but unspecified (empty in practice)
-string d = "world";       // string(const char*) builds d directly (C++17: no temporary, no move)
-string e = a + b;         // operator+ returns a prvalue; C++17 builds e from it directly, no move
-string f;                 // default ctor
+string&& r = std::move(s);  // r is lvalue - it has a name
+string t = r;               // COPIES - r is lvalue
+string t = std::move(r);    // moves - explicitly cast again
+```
 
-f = b;                    // copy assignment
-f = std::move(b);         // move assignment, b now empty
+## EXAMPLES
+
+```cpp
+string a = "hello";           // a: lvalue. ctor: string(const char*) - constructs from literal
+
+string b = a;                 // a: lvalue. b: lvalue. ctor: copy ctor - deep copies heap buffer
+
+string c = std::move(a);      // std::move(a): xvalue. ctor: move ctor - steals a's buffer
+                              // a is now valid but empty
+
+string d = "world";           // ctor: string(const char*) builds d directly
+                              // C++17: guaranteed elision, no temporary, no move
+
+string e = a + b;             // a+b: prvalue (operator+ returns by value)
+                              // C++17: e is built directly from it, no move
+
+string f;                     // f: lvalue. ctor: default ctor - empty string
+
+f = b;                        // b: lvalue. operator=: copy assignment - deep copies
+
+f = std::move(b);             // std::move(b): xvalue. operator=: move assignment - steals
+                              // b now empty
 
 void take(string&& s);
-take(std::move(c));       // binds to &&, no ctor runs; inside take, s is an lvalue
+take(std::move(c));           // std::move(c): xvalue - binds to &&
+                              // inside take: s is lvalue (it has a name)
+                              // no ctor fired yet - s is just a ref to c's data
 ```
 
-Pattern: **lvalue → copy, xvalue → move, prvalue → built in place (C++17)**. `std::move` never runs a constructor; it changes the category so the right overload is picked.
+Key pattern: **xvalue → move ctor. lvalue → copy ctor. prvalue → built in place (C++17).** `std::move` never fires a ctor itself - it just recategorizes so the right overload gets picked.
+
+---
 
 ## Parameter types as intent
 
-How the function wants to treat the caller's object:
+Think of C++ parameter types as **intent encoded in types**: how you want to interact with the caller's object (borrow, own, steal, or preserve).
 
-| Parameter | Intent |
-| --- | --- |
-| `T&` | borrow mutable: "I will modify your object" |
-| `const T&` | borrow read-only: "I only observe it" |
-| `T&&` | borrow expiring: "I may steal from it" |
-| `T` | own: "give me my own object" (caller copies or moves in) |
-| `U&&` (deduced) | forward: "keep exactly what you gave me" |
+- `T&` → **borrow mutable** ("I will modify your object")
+- `const T&` → **borrow read-only** ("I only need to observe it")
+- `T&&` → **borrow expiring** ("I may steal/move from it")
+- `T` → **own** ("Give me my own copy/object")
+- `U&&` (deduced) → **forward** ("Preserve exactly what you gave me")
 
-Type tools:
+Type machinery:
 
-- `auto`: infer and decay (drops references and top-level `const`)
-- `decltype(expr)`: the exact type of an expression, with reference rules by category
-- `decltype(auto)`: return exactly what the expression gives (forwarding wrappers)
-- `std::declval<T>()`: pretend you have a `T` in unevaluated contexts
+- `auto` → **infer and decay** (drops refs/top-level const)
+- `decltype(expr)` → **inspect the exact type of an expression** (preserves refs/const/value category rules)
+- `decltype(auto)` → **return exactly what the expression returns** (great for forwarding wrappers)
+- `std::declval<T>()` → **pretend you have a `T`** (type computation only, no object exists)
 
-Golden rule: **named variables are lvalues**, even when their type is `T&&`. That explains half of move-semantics confusion.
-
-See also [references](references.md), [move semantics](move-semantics.md), [type deduction](type-deduction.md).
+Golden rule: **named variables are always lvalues**, even if their type is `T&&`. That explains half of move-semantics confusion.

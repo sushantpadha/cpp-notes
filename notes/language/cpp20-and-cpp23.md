@@ -1,46 +1,62 @@
-# What version I use: C++23
+# what version i use
 
-C++23 is C++20 plus a set of improvements.
+C++23. It has C++20 plus some improvements.
 
-## C++23 changes
+### C++23 changes
 
-- **`std::expected`** with monadic error handling (`and_then`, `transform`, `or_else`).
-- **More `constexpr`**
-  - `if consteval`: branch on whether evaluation is at compile time.
-  - Non-literal variables, `goto` and labels may appear in a `constexpr` function as long as they are not evaluated at compile time.
-  - `static` and `thread_local` variables in `constexpr` functions (P2647: `static constexpr` ones).
-  - `constexpr` `unique_ptr`. (`vector` and `string` became `constexpr` in C++20.) Allocations still cannot leak out of constant evaluation.
-  - Not yet: exceptions during constant evaluation; a `throw` reached at compile time is a hard, non-descriptive error. C++26 adds `constexpr` exceptions.
-- **Deducing `this`** (explicit object parameter, Barry Revzin et al.)
-  - [MSVC blog post](https://devblogs.microsoft.com/cppblog/cpp23-deducing-this/)
-  - Makes CRTP template-free: the templatedness moves onto the member function call.
-  - Lambdas can take `this auto&& self`, so recursive lambdas work.
-- **Modules for the standard library**: `import std;`
-- **Flat adaptors**: `flat_map`, `flat_set` (sorted contiguous storage, cache-friendly). See [`code/stl-containers/`](../../code/stl-containers).
-- `std::print` / `std::println` built on `std::format`.
-- **`mdspan`**: a multidimensional view, e.g. viewing a flat buffer of `n` elements as an `n1 x n2 x ... x nk` tensor with `n1*...*nk = n`.
+- monadic error handling in std::expected
+- constexpr additions!
+    - if consteval - support (branch based on execution context)
+    - you can now use runtime constructs as long as they are not run!
+    - static and thread_local variables in functions
+    - std::vector, string, unique_ptr are allowed now - 20 added vector btw
+        - still cant leak them tho
+    - DID NOT HAVE: full exception support - added in 26
+    - !!! if an exception is trigger at compile time, hard error in c++23, just not descriptive
+- deducing this! **Barry Revzin worked on this!**
+    - makes generic programming easy
+    - see blog: https://devblogs.microsoft.com/cppblog/cpp23-deducing-this/
+    - makes CRTP templateless! move templatedness to the actual method calls
+    - lambdas also take `this auto&& self` to refer to self, recursive lambdas!
+- modules! import std; idk how it works
+- flat adaptors - flat_map / flat_set
+    - focus on cache locality and data oriented design
+- std::print[ln] to support std::format
+- multidimensional views: mdspan
+    - eg: reinterpret raw n-sized vector as n1xn2..nk sized tensor (prod_i ni = n)
 
-## C++20 features touched on
+### C++20 features touched upon
 
-- Ranges adaptors; C++23 adds `views::zip`, `views::enumerate`, `ranges::contains`.
-- C++20 added many `constexpr` features; C++23 makes more of the library `constexpr` (e.g. parts of `<cmath>`).
-- The direction is functional/declarative and data-oriented; C++23 builds on C++20.
+- ranges: added adaptors - views::zip, views::enumerate, ranges::contains
+- c++20 added many constexpr features - c++23 further improve constexpr density in stl liek cmath
+- functional/declarative and more data-oriented design is being pushed forward; c++23 only built on that
 
-## C++20's big four
+---
 
-1. **Ranges**: lazy pipelines, projections, chaining, simpler call syntax.
-2. **Concepts**: state template requirements explicitly.
-3. **Coroutines**: (not studied yet)
-4. **Modules**
+### C++ 20’s Big Four
 
-Also:
+1. Ranges
+    1. Build lazy evaluation pipelines
+    2. projections, caching begin for lazy eval, chaining ops
+    3. simplify syntax
+2. Concepts
+    1. explicitly state requirements
+3. Coroutines - idk
+4. Modules
 
-- **Spaceship operator `<=>`**
-  - Returns an ordering type, not an int: `strong_ordering::{less, equal, greater}`, `weak_ordering::{less, equivalent, greater}` (e.g. case-insensitive strings, "Apple" equivalent to "apple"), `partial_ordering::{less, equivalent, greater, unordered}` (e.g. floats with NaN).
-  - `partial_ordering` is not enough for `map`, `set` or binary search.
-  - A user-written `<=>` does not give you `==`; write `operator==` too. For aggregates, `= default` both.
-- **`std::span`**: non-owning view over contiguous `T`.
-  - Stores `(T*, size)` (16 bytes), or just `T*` (8 bytes) with a compile-time extent.
-  - A safer replacement for `(const char* ptr, size_t size)` pairs.
-  - No bounds checking on `[]` or `subspan` (C++26 adds `.at()`).
-- **`std::jthread`**: joins on destruction and takes a `std::stop_token` so the thread can check whether it should stop.
+Plus:
+
+- Spaceship operator
+    - strong_ordering / weak_ordering / partial_ordering / unordered
+    - they do NOT return 0/1 instead
+    - strong_ordering::{less,equal,greater}
+    - weak_ordering::{less,equivalent,greater} ..(for eg: Apple === apple here)
+    - partial_ordering::{less,equivalent,greater,unordered}
+        - insufficient for map/set/binarysearch
+    - sometimes you need to write operator== as well
+    - mostly for aggregate types you can `=default` these operators
+- std::span - non-owning wrapper over T*
+    - literally wraps (const T*, size) [or just const T* if size is given at compile time]
+    - lightweight modern safe replacement for (const cahr* ptr, size_t size) - 16/8 bytes
+    - it does not do bound checking with [] or subspan
+- std::jthread - gracefully accepts stop_token to check if it should kill itself
