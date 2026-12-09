@@ -1,4 +1,4 @@
-# bigd - C++
+# C++
 
 A personal repository for learning modern C++. See Notion as well for notes & references.
 
