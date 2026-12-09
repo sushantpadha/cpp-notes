@@ -19,6 +19,14 @@ books/              Reference books
                     - Scott meyers's modern/effective C++ is worth reading when have time
                     - Concurrency in action is a banger but idt it matters too much for UG SWE interns
 
+notes/              Written notes (index: notes/README.md)
+  language/         value categories, references, move semantics, RVO, type deduction, vtables, C++23
+  memory/           malloc and page faults, operator new, smart pointers
+  concurrency/      memory orders and locks, atomics and false sharing
+  c/                C declaration syntax, pointers, IEEE 754
+
+assets/             Images used by notes/
+
 code/               Code and explainers
 
   concurrency/      Currently very simple DS (SPSC and MPMC ring bufs), memory ordering etc (IMP!)
@@ -35,7 +43,7 @@ code/               Code and explainers
   
   stl-containers/   STL containers, adaptors, traits (IMP! ; GG)
   
-  type-deduction/   auto, decltype, template deduction (DECENT NOT THAT IMP!)
+  type-deduction-it1-2/  auto, decltype, template deduction (DECENT NOT THAT IMP!)
                     
   *.cpp             Misc standalone programs, some cses, some generic etc.
 
@@ -44,10 +52,9 @@ python/             Deep dive into python
     dis/            Understanding python bytecode disassembled (very advanced timepass)
 
 cpp_interview_reference.html - generic AI-gen (GG)
-oa_patterns_guide.thml       - GG
+oa_patterns_guide.html       - GG
 itanium-cxx-abi.pdf          - cool fun stuff but too adv to read in the beniging; mostly meant for reference
 sysv-abi-doc.pdf             - " "
-x64_cheatsheet.pdf           - " "
 ```
 
 More topics will be added as the repository grows.

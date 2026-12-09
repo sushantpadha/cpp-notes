@@ -1,4 +1,6 @@
-# Summary for intvws and shit
+# malloc, page faults and the kernel
+
+Interview summary. See also [operator new](operator-new.md).
 
 **The full stack, top to bottom:**
 
@@ -18,7 +20,7 @@ malloc calls these rarely — only when its internal free lists are exhausted. m
 
 **Why malloc can trigger a page fault — the critical insight:**
 
-`brk()` and `mmap()` give you virtual address space, not physical memory. the kernel is lazy — it maps the pages in your page table as "present but not backed" (or doesn't map them at all). no physical RAM assigned yet.
+`brk()` and `mmap()` give you virtual address space, not physical memory. the kernel is lazy — it records the region but does not fill in page table entries. no physical RAM assigned yet.
 
 the moment you actually *write* to that memory for the first time — say, `memset` on a freshly malloc'd buffer — the CPU tries to access that virtual address, finds no physical page mapped, and raises a hardware exception: the page fault.
 
@@ -26,8 +28,8 @@ kernel's page fault handler fires, allocates a physical page, updates the page t
 
 this is why in HFT you pre-fault your memory at startup:
 
-```
-mlockall(MCL_CURRENT | MCL_FUTURE)
+```c
+mlockall(MCL_CURRENT | MCL_FUTURE);  // lock and pre-fault all current and future pages
 ```
 
 or just memset all your pre-allocated pools at init. forces all page faults to happen at startup, not during a trade. latency during startup = fine. latency during order submission = catastrophic.
@@ -52,9 +54,9 @@ or just memset all your pre-allocated pools at init. forces all page faults to h
 
 every process has a virtual address space (48-bit on x86-64 = 256TB usable). divided into segments: text (code), data (globals), heap (grows up via brk), stack (grows down), mmap region (shared libs, anonymous mappings). malloc owns the heap segment + mmap region.
 
-the page table maps virtual → physical. 4-level page table walk on x86-64: PGD → PUD → PMD → PTE → physical address. TLB caches recent translations — TLB miss = full 4-level walk = ~100 cycles. this is why huge pages help: 2MB page = fewer TLB entries needed to cover same memory.
+the page table maps virtual → physical. 4-level page table walk on x86-64: PGD (PML4) → PUD → PMD → PTE → physical page. TLB caches recent translations — TLB miss = full 4-level walk = ~100 cycles. this is why huge pages help: 2MB page = fewer TLB entries needed to cover same memory.
 
-**OOM killer.** if physical memory exhausted, kernel's OOM killer picks a process (heuristic based on memory usage + nice value) and sends SIGKILL. malloc returns non-null (virtual space allocated) but the write page-faults and the kernel has no physical page to give — OOM kill fires. this is why `malloc` returning non-null doesn't guarantee you can actually use the memory.
+**OOM killer.** if physical memory exhausted, kernel's OOM killer picks a process (by `oom_score`: mostly resident memory, adjusted by `/proc/<pid>/oom_score_adj`) and sends SIGKILL. malloc returns non-null (virtual space allocated) but the write page-faults and the kernel has no physical page to give — OOM kill fires. this is why `malloc` returning non-null doesn't guarantee you can actually use the memory.
 
 overcommit behavior controlled by `/proc/sys/vm/overcommit_memory`. set to 2 in some HFT environments — kernel will refuse allocations it can't actually back with physical memory. malloc returns nullptr instead of OOM killing later.
 

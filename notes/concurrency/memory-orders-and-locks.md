@@ -1,4 +1,8 @@
-### ARM memory model
+# Memory orders and locks
+
+See also [atomics and false sharing](atomics-and-false-sharing.md), [`code/concurrency/`](../../code/concurrency), [`code/memory/spin-mutex-RA.cpp`](../../code/memory/spin-mutex-RA.cpp), and [Dave Kilian on acquire/release](https://davekilian.com/acquire-release.html).
+
+## ARM memory model
 
 ARM is **weakly ordered**. The hardware makes almost no ordering promises by default. Any reordering that doesn't violate single-thread correctness is fair game — store-store, load-load, load-store, store-load can all be reordered. Contrast with x86 (TSO) which only allows store-load reordering.
 
@@ -12,7 +16,7 @@ consequence: on ARM, every C++ memory order above relaxed actually costs real in
 
 ---
 
-### Memory orders — typical uses with reasoning
+## Memory orders: typical uses
 
 **relaxed**
 
@@ -118,7 +122,7 @@ reasoning: if you have multiple atomics and multiple threads and you need all th
 
 ---
 
-### Synchronization primitives — variants
+## Synchronization primitives
 
 **mutex**
 
@@ -254,11 +258,13 @@ flag.clear(std::memory_order_release);          // sets to false
 flag.test(std::memory_order_relaxed);           // C++20 — read without setting
 ```
 
-`atomic_flag` is the only type the standard guarantees is lock-free. everything else (`atomic<int>` etc) is usually lock-free on modern hardware but technically implementation-defined. use `atomic_flag` to build a minimal spinlock with zero overhead.
+`atomic_flag` is the only type the standard guarantees is lock-free (C++20 adds `atomic_signed_lock_free` / `atomic_unsigned_lock_free` aliases). everything else (`atomic<int>` etc) is usually lock-free on modern hardware but technically implementation-defined. use `atomic_flag` to build a minimal spinlock with zero overhead.
 
 ---
 
-### The cost summary
+## Cost summary
+
+Ballpark numbers for x86, uncontended; measure on your machine.
 
 | primitive | uncontended cost | contended cost | syscall? |
 |---|---|---|---|
@@ -269,4 +275,4 @@ flag.test(std::memory_order_relaxed);           // C++20 — read without settin
 | condition variable wait | — | blocks | yes |
 | semaphore | ~25ns | blocks | only contended |
 
-on x86 specifically: relaxed ≈ acquire ≈ release ≈ free (compiler barriers only). seq_cst store = `mfence` = ~100 cycles. that's the one that actually costs on x86.
+on x86 specifically: relaxed ≈ acquire ≈ release loads and stores are plain `mov`s (only compiler barriers). a seq_cst **store** is `xchg` (or `mov` + `mfence`), ~20-100 cycles: the one that actually costs. any RMW (`fetch_add`, `exchange`, CAS) is `lock`-prefixed and a full barrier on x86 whatever order you ask for.
